@@ -1,16 +1,16 @@
-# Übernommene Teile und Bibliotheken
+# Included parts and libraries
 
-Diese vier Projekte stehen unter der MIT-Lizenz. Der Lizenztext steht in [LICENSE](LICENSE).
+These four projects are licensed under the MIT License. The license text is in [LICENSE](LICENSE).
 
-- Weather Forecast Card (Basis der Karte), Copyright (c) 2025, 2026 Tero Roininen: https://github.com/troinine/ha-weather-forecast-card
-- Animated Weather Card (Himmel und Animationen, src/fx), Copyright (c) 2025 Animated Weather Card: https://github.com/alexsto1an/ha-ani-weather-card
-- Clock Weather Card (Farbverlauf und Zuordnung der Symbole), Copyright (c) 2026 Patrick Kissling: https://github.com/pkissling/clock-weather-card
-- Meteocons (Wettersymbole, src/icons), Copyright (c) Bas Milius: https://meteocons.com
+- Weather Forecast Card (base of the card), Copyright (c) 2025, 2026 Tero Roininen: https://github.com/troinine/ha-weather-forecast-card
+- Animated Weather Card (sky and animations, src/fx), Copyright (c) 2025 Animated Weather Card: https://github.com/alexsto1an/ha-ani-weather-card
+- Clock Weather Card (gradient and icon mapping), Copyright (c) 2026 Patrick Kissling: https://github.com/pkissling/clock-weather-card
+- Meteocons (weather icons, src/icons), Copyright (c) Bas Milius: https://meteocons.com
 
-## Mitgelieferte Bibliotheken
+## Bundled libraries
 
 - Lit: BSD-3-Clause
 - Chart.js, chartjs-plugin-datalabels, lodash-es, memoize-one, custom-card-helpers, consola: MIT
 - home-assistant-js-websocket: Apache-2.0
 - SunCalc: BSD-2-Clause
-- GSAP: Copyright GreenSock, [Standard-Lizenz](https://gsap.com/standard-license), kostenlos, aber keine MIT-Lizenz
+- GSAP: Copyright GreenSock, [standard license](https://gsap.com/standard-license), free of charge, but not an MIT license

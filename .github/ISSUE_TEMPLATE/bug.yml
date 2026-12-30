@@ -1,23 +1,23 @@
-name: Fehler melden
-description: Etwas funktioniert nicht wie erwartet
+name: Report a bug
+description: Something does not work as expected
 labels: [bug]
 body:
   - type: textarea
     attributes:
-      label: Was passiert, und was hast du erwartet?
+      label: What happens, and what did you expect?
     validations:
       required: true
   - type: textarea
     attributes:
-      label: YAML der Karte
+      label: Card YAML
       render: yaml
     validations:
       required: true
   - type: input
     attributes:
-      label: Version der Karte und von Home Assistant
+      label: Card version and Home Assistant version
     validations:
       required: true
   - type: input
     attributes:
-      label: Gerät und Browser oder App
+      label: Device and browser or app

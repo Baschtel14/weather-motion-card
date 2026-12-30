@@ -5,7 +5,7 @@
 
 Weather card for Home Assistant with a scrollable forecast, animated sky, temperature gradient and animated weather icons. All options can be set in the visual editor (German and English).
 
-![Weather Motion Card in six weather conditions](docs/uebersicht.png)
+![Weather Motion Card in six weather conditions](docs/overview.png)
 
 The card brings three projects together:
 
@@ -20,9 +20,14 @@ The card brings three projects together:
 
 ## Installation
 
-### HACS
+### Marketplace (Home Assistant 2026.11 or later)
 
-HACS can only load public repositories.
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Baschtel14&repository=weather-motion-card&category=plugin)
+
+1. Use the button, or open **Settings > Marketplace**, select **Add from link** and enter `https://github.com/Baschtel14/weather-motion-card` with the type **Dashboard**. The Marketplace has to be connected to GitHub for this.
+2. Install the card and reload the browser.
+
+### HACS (before Home Assistant 2026.11)
 
 1. In HACS, open the menu in the top right corner and select **Custom repositories**.
 2. Add `https://github.com/Baschtel14/weather-motion-card` with the type **Dashboard**.

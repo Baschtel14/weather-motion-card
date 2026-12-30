@@ -1,7 +1,7 @@
 {
   "name": "weather-motion-card",
   "version": "1.1.0",
-  "description": "Animierte Wetterkarte für Home Assistant mit Vorhersage, Temperatur-Farbverlauf und animierten Wettersymbolen",
+  "description": "Animated weather card for Home Assistant with forecast, temperature gradient and animated weather icons",
   "author": "Baschtel14",
   "license": "MIT",
   "repository": {
