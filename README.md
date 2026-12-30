@@ -15,6 +15,9 @@ Die Karte führt drei Projekte zusammen:
 | Himmel und Animationen | [Animated Weather Card](https://github.com/alexsto1an/ha-ani-weather-card) |
 | Farbverlauf der Temperatur, animierte Symbole | [Clock Weather Card](https://github.com/pkissling/clock-weather-card) |
 
+> [!NOTE]
+> This project is mainly developed by AI.
+
 ## Installation
 
 ### HACS
