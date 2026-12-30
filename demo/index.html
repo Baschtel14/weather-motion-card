@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weather Motion Card: Demo</title>
+    <style>
+      :root {
+        --primary-text-color: #212121; --secondary-text-color: #727272;
+        --card-background-color: #fff; --ha-card-background: #fff; --divider-color: #e0e0e0;
+        --primary-color: #03a9f4; --state-icon-color: #44739e;
+        --ha-font-size-3xl: 28px; --ha-font-size-xl: 20px; --ha-font-size-l: 16px;
+        --ha-font-size-m: 14px; --ha-font-size-s: 12px; --ha-line-height-condensed: 1.2;
+        --ha-card-border-radius: 12px; font: 14px/1.6 Roboto, "Noto Sans", sans-serif;
+        color: var(--primary-text-color); background: #fafafa;
+      }
+      :root.dark {
+        --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --card-background-color: #1c1c1c;
+        --ha-card-background: #1c1c1c; --divider-color: #333; background: #111;
+      }
+      body { margin: 0; padding: 12px; }
+      nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; align-items: start; }
+      ha-card { display: block; background: var(--ha-card-background); border-radius: var(--ha-card-border-radius); }
+    </style>
+  </head>
+  <body>
+    <nav></nav>
+    <main></main>
+    <script type="module" src="build/weather-motion-card.js"></script>
+    <script type="module" src="build/demo.js"></script>
+  </body>
+</html>

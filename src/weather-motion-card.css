@@ -1,0 +1,784 @@
+:host {
+  --wmc-wind-low: var(
+    --weather-motion-card-wind-low-color,
+    var(--success-color, #43a047)
+  );
+  --wmc-wind-medium: var(
+    --weather-motion-card-wind-medium-color,
+    var(--warning-color, #ffa600)
+  );
+  --wmc-wind-high: var(
+    --weather-motion-card-wind-high-color,
+    var(--error-color, #db4437)
+  );
+  --wmc-temp-cold: var(--weather-motion-card-temp-cold-color, #2196f3);
+  --wmc-temp-freezing: var(
+    --weather-motion-card-temp-freezing-color,
+    #4fb3ff
+  );
+  --wmc-temp-chilly: var(--weather-motion-card-temp-chilly-color, #ffeb3b);
+  --wmc-temp-mild: var(--weather-motion-card-temp-mild-color, #4caf50);
+  --wmc-temp-warm: var(--weather-motion-card-temp-warm-color, #ff9800);
+  --wmc-temp-hot: var(--weather-motion-card-temp-hot-color, #f44336);
+  --wmc-chart-temp-low-line-color: var(
+    --weather-motion-card-chart-temp-low-line-color,
+    var(--wmc-temp-cold)
+  );
+  --wmc-chart-temp-high-line-color: var(
+    --weather-motion-card-chart-temp-high-line-color,
+    var(--wmc-temp-warm)
+  );
+  --wmc-chart-label-color: var(
+    --weather-motion-card-chart-label-color,
+    var(--primary-text-color, #000)
+  );
+  --wmc-chart-temp-high-label-color: var(
+    --weather-motion-card-chart-temp-high-label-color,
+    var(--wmc-chart-label-color)
+  );
+  --wmc-chart-temp-low-label-color: var(
+    --weather-motion-card-chart-temp-low-label-color,
+    var(--secondary-text-color, #9b9b9b)
+  );
+  --wmc-chart-precipitation-label-color: var(
+    --weather-motion-card-chart-precipitation-label-color,
+    var(--wmc-chart-label-color)
+  );
+  /* Fallbacks for iOS 15 / Safari 15 (no color-mix support) */
+  --wmc-chart-grid-color: var(
+    --weather-motion-card-chart-grid-color,
+    rgba(var(--rgb-primary-text-color, 0, 0, 0), 0.15)
+  );
+  --wmc-precipitation-bar-color: var(
+    --weather-motion-card-precipitation-bar-color,
+    rgba(33, 150, 243, 0.4)
+  );
+  --wmc-chart-humidity-line-color: var(
+    --weather-motion-card-chart-humidity-line-color,
+    var(--blue-color, #2196f3)
+  );
+  --wmc-chart-pressure-line-color: var(
+    --weather-motion-card-chart-pressure-line-color,
+    var(--cyan-color, #00bcd4)
+  );
+  --wmc-chart-uv-bar-color: var(
+    --weather-motion-card-chart-uv-bar-color,
+    var(--amber-color, #ffc107)
+  );
+  --wmc-uv-low: var(--weather-motion-card-uv-low-color, #289500);
+  --wmc-uv-moderate: var(--weather-motion-card-uv-moderate-color, #f7e400);
+  --wmc-uv-high: var(--weather-motion-card-uv-high-color, #f85900);
+  --wmc-uv-very-high: var(--weather-motion-card-uv-very-high-color, #d8001d);
+  --wmc-uv-extreme: var(--weather-motion-card-uv-extreme-color, #6b49c8);
+  --wmc-chart-font-size: var(--weather-motion-card-chart-font-size, 12px);
+  --wmc-sunrise-color: var(
+    --weather-motion-card-sunrise-color,
+    var(--orange-color, #ff9800)
+  );
+  --wmc-sunset-color: var(
+    --weather-motion-card-sunset-color,
+    var(--purple-color, #926bc7)
+  );
+  --wmc-day-indicator-color: var(
+    --weather-motion-card-day-indicator-color,
+    #056bb8
+  );
+  --wmc-day-indicator-text-color: var(
+    --weather-motion-card-day-indicator-text-color,
+    #ffffff
+  );
+  --wmc-theme-primary-text-color: var(--primary-text-color, #212121);
+  --wmc-theme-icon-color: var(--state-icon-color, #616161);
+  --wmc-component-gap: var(--ha-space-3, 12px);
+  --wmc-min-item-width-simple: var(
+    --weather-motion-card-min-item-width-simple,
+    65px
+  );
+  --wmc-min-item-width-chart: var(
+    --weather-motion-card-min-item-width-chart,
+    55px
+  );
+  --forecast-item-width: var(
+    --wmc-min-item-width-simple
+  ); /* Initial minimum value. Updated in JS */
+  --forecast-item-gap: 0px; /* Initial minimum value. Updated in JS */
+  --forecast-precipitation-bar-max-height: calc(
+    var(--ha-font-size-s, 12px) + 2px
+  );
+  --fade-width: 15px;
+  --forecast-conditions-icon-size: var(
+    --weather-motion-card-forecast-conditions-icon-size,
+    36px
+  );
+  --current-conditions-icon-size: var(
+    --weather-motion-card-current-conditions-icon-size,
+    64px
+  );
+  --indicator-width: 20px;
+  --wmc-effects-text-shadow: var(
+    --weather-motion-card-effects-text-shadow,
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 0 4px rgba(0, 0, 0, 0.35)
+  );
+  --wmc-effects-text-shadow-secondary: var(
+    --weather-motion-card-effects-text-shadow-secondary,
+    0 1px 2px rgba(0, 0, 0, 0.55)
+  );
+}
+
+/* Modern browsers with color-mix support */
+@supports (color: color-mix(in srgb, red, blue)) {
+  :host {
+    --wmc-chart-grid-color: var(
+      --weather-motion-card-chart-grid-color,
+      color-mix(in srgb, var(--primary-text-color, #000) 15%, transparent)
+    );
+    --wmc-precipitation-bar-color: var(
+      --weather-motion-card-precipitation-bar-color,
+      color-mix(in srgb, var(--blue-color, #2196f3) 40%, transparent)
+    );
+  }
+}
+
+ha-card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: var(--card-padding, 16px);
+}
+
+/* ── Sky ─────────────────────────────────────────────────────────────── */
+
+wmc-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+wmc-sky[data-paused] *,
+wmc-sky[data-paused] *::before,
+wmc-sky[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+
+/*
+ * Sun and moon stand in the free space between the condition and the temperature.
+ * Without the current weather they move into the corner, clear of the first forecast row.
+ */
+wmc-sky {
+  --wmc-light-x: var(--weather-motion-card-sun-position-x, 63%);
+  --wmc-light-y: var(--weather-motion-card-sun-position-y, 38px);
+}
+
+ha-card.wmc-forecast-only wmc-sky {
+  --wmc-light-x: var(--weather-motion-card-sun-position-x, 97%);
+  --wmc-light-y: var(--weather-motion-card-sun-position-y, 6px);
+}
+
+wmc-sky .animated-weather-card .sun,
+wmc-sky .animated-weather-card .moon-gsap {
+  left: var(--wmc-light-x) !important;
+  top: var(--wmc-light-y) !important;
+}
+
+wmc-sky .animated-weather-card .sky {
+  --awc-sky-glow-layer: radial-gradient(
+    52% 76% at var(--wmc-light-x) var(--wmc-light-y),
+    var(--awc-sky-glow),
+    transparent 64%
+  );
+}
+
+wmc-sky .animated-weather-card[data-no-sun] .sun-track {
+  display: none;
+}
+
+/* Blending the film grain costs a full-size layer on every frame */
+wmc-sky .animated-weather-card[data-quality="low"] .sky::after {
+  display: none;
+}
+
+/* The painted sky is dark enough for light text in every phase, whatever the theme */
+ha-card.wmc-over-sky {
+  --primary-text-color: var(--wmc-sky-text-color, #f7fafe);
+  --secondary-text-color: rgba(247, 250, 254, 0.82);
+  --state-icon-color: rgba(247, 250, 254, 0.9);
+  --rgb-primary-text-color: 247, 250, 254;
+  --wmc-chart-label-color: var(
+    --weather-motion-card-chart-label-color,
+    var(--primary-text-color)
+  );
+  --wmc-chart-temp-high-label-color: var(
+    --weather-motion-card-chart-temp-high-label-color,
+    var(--wmc-chart-label-color)
+  );
+  --wmc-chart-temp-low-label-color: var(
+    --weather-motion-card-chart-temp-low-label-color,
+    var(--secondary-text-color)
+  );
+  --wmc-chart-precipitation-label-color: var(
+    --weather-motion-card-chart-precipitation-label-color,
+    var(--wmc-chart-label-color)
+  );
+  --wmc-chart-grid-color: var(
+    --weather-motion-card-chart-grid-color,
+    rgba(247, 250, 254, 0.18)
+  );
+  --wmc-precipitation-bar-color: var(
+    --weather-motion-card-precipitation-bar-color,
+    rgba(150, 205, 255, 0.5)
+  );
+  --wmc-precipitation-text-color: #d3e9ff;
+  --wmc-sunrise-color: var(--weather-motion-card-sunrise-color, #ffd08a);
+  --wmc-sunset-color: var(--weather-motion-card-sunset-color, #e3c8ff);
+  color: var(--primary-text-color);
+  background: transparent;
+}
+
+ha-card.wmc-over-sky .wmc-current-weather,
+ha-card.wmc-over-sky .wmc-forecast-slot {
+  text-shadow: 0 1px 2px rgba(6, 12, 28, 0.35);
+}
+
+ha-card.wmc-over-sky .wmc-day-indicator {
+  text-shadow: none;
+}
+
+.wmc-container {
+  position: relative;
+  box-sizing: border-box;
+  z-index: 1;
+  border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
+  max-width: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--wmc-component-gap);
+  /* A height set by hand that is too small: scroll inside the card instead of running out of it */
+  justify-content: safe center;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  container-type: inline-size;
+  container-name: wmc-container;
+}
+
+.wmc-current-weather-container {
+  pointer-events: auto;
+}
+
+.wmc-current-weather {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: column;
+  gap: var(--wmc-component-gap);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+}
+
+.wmc-current-conditions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.wmc-name,
+.wmc-name-state,
+.wmc-current-state {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.wmc-name-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.wmc-weather-condition-icon-slot.wmc-current-icon {
+  width: var(--current-conditions-icon-size);
+  height: var(--current-conditions-icon-size);
+  margin-right: 16px;
+}
+
+.wmc-weather-condition-icon-slot.wmc-current-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.wmc-current-primary-secondary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.wmc-current-secondary-info {
+  display: flex;
+  align-items: center;
+}
+
+.wmc-current-secondary-icon {
+  width: var(--ha-font-size-xl, 20px);
+  height: var(--ha-font-size-xl, 20px);
+  --mdc-icon-size: var(--ha-font-size-xl, 20px);
+}
+
+.wmc-current-secondary-value {
+  padding-left: 4px;
+}
+
+.wmc-current-secondary-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.wmc-current-state,
+.wmc-current-temperature {
+  font-size: var(--ha-font-size-3xl);
+  line-height: var(--ha-line-height-condensed);
+  white-space: nowrap;
+}
+
+.wmc-current-temperature {
+  color: var(--wmc-current-temperature-color, inherit);
+}
+
+.wmc-current-attributes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ha-space-1, 4px);
+  min-width: 0;
+  width: 100%;
+}
+
+.wmc-current-attribute {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ha-space-1, 4px);
+  font-size: var(--ha-font-size-m, 14px);
+  line-height: var(--ha-line-height-condensed);
+  color: var(--primary-text-color, #212121);
+  white-space: nowrap;
+}
+
+.wmc-current-attribute-icon {
+  color: var(--state-icon-color, #616161);
+  padding-left: var(--ha-space-2, 8px);
+}
+
+.wmc-current-attribute-value,
+.wmc-current-attribute-name {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.wmc-current-attribute-name {
+  text-overflow: ellipsis;
+  padding-left: var(--ha-space-4, 16px);
+  flex: 1;
+}
+
+.wmc-forecast-container {
+  pointer-events: auto;
+  min-width: 0;
+}
+
+/* With a height set by hand the chart takes up or gives back the difference, so the margins stay equal */
+.wmc-forecast-container.wmc-is-chart,
+.wmc-is-chart wmc-forecast-chart,
+.wmc-is-chart .wmc-mask-container,
+.wmc-is-chart .wmc-scroll-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: min-content;
+}
+
+.wmc-mask-container.is-scrollable {
+  --mask: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 1) var(--fade-width),
+    rgba(0, 0, 0, 1) calc(100% - var(--fade-width)),
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask: var(--mask);
+  mask: var(--mask);
+}
+
+.wmc-mask-container {
+  width: 100%;
+}
+
+.wmc-scroll-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overflow-x: auto;
+  overflow-y: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wmc-scroll-container.is-dragging {
+  cursor: grabbing !important;
+}
+
+.wmc-scroll-container.no-snap {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+}
+
+.wmc-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.wmc-forecast {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  column-gap: var(--forecast-item-gap);
+}
+
+.wmc-forecast-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: var(--forecast-item-width);
+  max-width: var(--forecast-item-width);
+  gap: var(--ha-space-1, 4px);
+  scroll-snap-align: start;
+}
+
+.wmc-label {
+  font-size: var(--ha-font-size-m, 14px);
+  color: var(--secondary-text-color, #9b9b9b);
+}
+
+.wmc-secondary {
+  font-size: var(--ha-font-size-m, 14px);
+  line-height: var(--ha-line-height-condensed);
+  color: var(--secondary-text-color, #9b9b9b);
+}
+
+.wmc-day-indicator-container {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  position: sticky;
+  left: 0px;
+  z-index: 4;
+  pointer-events: none;
+  min-width: var(--forecast-item-width);
+  max-width: var(--forecast-item-width);
+  margin-right: calc(
+    (var(--forecast-item-width) + var(--forecast-item-gap)) * -1
+  );
+}
+
+.wmc-day-indicator {
+  background-color: var(--wmc-day-indicator-color);
+  color: var(--wmc-day-indicator-text-color);
+  min-width: var(--indicator-width);
+  height: 20px;
+  line-height: 20px;
+  padding: 0 8px;
+  border-radius: 12px;
+  display: block;
+  text-align: center;
+}
+
+.wmc-forecast-slot-time.wmc-sunrise {
+  color: var(--wmc-sunrise-color);
+}
+
+.wmc-forecast-slot-time.wmc-sunset {
+  color: var(--wmc-sunset-color);
+}
+
+.wmc-forecast-slot-time {
+  color: var(--secondary-text-color, #9b9b9b);
+  height: 20px;
+  line-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.wmc-forecast-slot-time.wmc-two-rows {
+  flex-direction: column;
+  height: auto;
+  gap: 2px;
+}
+
+.wmc-forecast-slot-time-primary {
+  color: var(--primary-text-color, #212121);
+  font-size: var(--ha-font-size-m, 14px);
+  height: 20px;
+  line-height: 20px;
+}
+
+.wmc-forecast-slot-time-secondary {
+  color: var(--secondary-text-color, #9b9b9b);
+  font-size: var(--ha-font-size-s, 12px);
+  line-height: var(--ha-line-height-condensed, 1.2);
+}
+
+.wmc-forecast-slot-time.wmc-sunrise .wmc-forecast-slot-time-primary,
+.wmc-forecast-slot-time.wmc-sunset .wmc-forecast-slot-time-primary {
+  color: inherit;
+}
+
+.wmc-forecast-slot-time-primary ha-icon {
+  --mdc-icon-size: 18px;
+}
+
+.wmc-forecast-slot-temperature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  min-height: 20px;
+}
+
+.wmc-forecast-temperature-low,
+.wmc-forecast-temperature-high {
+  font-size: var(--ha-font-size-l, 16px);
+  line-height: var(--ha-line-height-condensed, 1.2);
+  color: var(--primary-text-color, #212121);
+}
+
+.wmc-forecast-temperature-low {
+  color: var(--secondary-text-color, #9b9b9b);
+}
+.wmc-forecast-temperature-low.wmc-small,
+.wmc-forecast-temperature-high.wmc-small {
+  font-size: var(--ha-font-size-m, 14px);
+  line-height: var(--ha-line-height-condensed, 1.2);
+}
+
+.wmc-forecast-temperature-low.wmc-small {
+  font-size: var(--ha-font-size-m, 14px);
+}
+
+.wmc-forecast-temperature-separator {
+  color: var(--secondary-text-color, #9b9b9b);
+  margin: 0 1px;
+}
+
+.wmc-weather-condition-icon-slot {
+  width: var(--forecast-conditions-icon-size);
+  height: var(--forecast-conditions-icon-size);
+  padding: 2px 0;
+  pointer-events: none;
+  cursor: grab;
+}
+
+.wmc-weather-condition-icon-slot .rain {
+  fill: var(--weather-icon-rain-color, #30b3ff);
+}
+.wmc-weather-condition-icon-slot .sun {
+  fill: var(--weather-icon-sun-color, #fdd93c);
+}
+.wmc-weather-condition-icon-slot .moon {
+  fill: var(--weather-icon-moon-color, #fcf497);
+}
+.wmc-weather-condition-icon-slot .cloud-back {
+  fill: var(--weather-icon-cloud-back-color, #d4d4d4);
+}
+.wmc-weather-condition-icon-slot .cloud-front {
+  fill: var(--weather-icon-cloud-front-color, #f9f9f9);
+}
+.wmc-weather-condition-icon-slot .snow {
+  fill: var(--weather-icon-snow-color, #f9f9f9);
+  stroke: var(--weather-icon-snow-stroke-color, #d4d4d4);
+  stroke-width: 1;
+  paint-order: stroke;
+}
+
+.wmc-forecast-slot-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ha-space-1, 4px);
+  min-width: 40px;
+}
+
+.wmc-forecast-precip-amount-container {
+  position: relative;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 15px;
+}
+
+.wmc-forecast-precip-amount-container.wmc-not-available {
+  visibility: hidden;
+}
+
+.wmc-forecast-precip-amount-bar {
+  position: absolute;
+  pointer-events: none;
+  width: 30px;
+  height: var(--forecast-precipitation-bar-height-pct);
+  background: var(--wmc-precipitation-bar-color);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 1;
+}
+
+.wmc-forecast-precip-amount {
+  position: relative;
+  pointer-events: none;
+  z-index: 2;
+  font-size: var(--ha-font-size-s, 12px);
+  line-height: var(--forecast-precipitation-bar-max-height);
+  font-weight: 500;
+  color: var(--wmc-precipitation-text-color, var(--blue-color, #2196f3));
+}
+
+.wmc-forecast-precip-probability {
+  font-size: var(--ha-font-size-s, 12px);
+}
+
+.wmc-chart-clipper {
+  display: flex;
+  flex: 1 0 var(--wmc-chart-height, 130px);
+}
+
+.wmc-forecast-chart {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: var(--wmc-forecast-chart-width, auto);
+}
+
+/* Out of the flow: the canvas follows its box and never holds the card open */
+.wmc-forecast-chart canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.wmc-forecast-chart-footer,
+.wmc-forecast-chart-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  column-gap: var(--forecast-item-gap);
+  width: 100% !important;
+  min-width: var(--wmc-forecast-chart-width, auto);
+}
+
+.wmc-forecast-chart-settings {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 5;
+}
+
+.wmc-forecast-chart-settings.has-selector {
+  margin-bottom: var(--wmc-component-gap);
+}
+
+.wmc-forecast-chart-settings span {
+  font-size: var(--ha-font-size-xl, 16px);
+  line-height: var(--ha-line-height-condensed, 1.2);
+  color: var(--primary-text-color, #212121);
+  user-select: none;
+  -webkit-user-select: none;
+  padding-left: var(--ha-space-2, 8px);
+}
+.wmc-forecast-chart-attribute-selector {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+wmc-wind-indicator,
+wmc-current-weather,
+wmc-current-weather-attributes,
+wmc-forecast-header-items,
+wmc-forecast-details,
+wmc-forecast-info,
+wmc-weather-condition-icon-provider {
+  display: contents;
+}
+
+wmc-forecast-simple {
+  display: block;
+}
+
+.wmc-weather-condition-icon-slot {
+  box-sizing: border-box;
+  flex: none;
+}
+
+.wmc-weather-condition-icon-slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Meteocons keep a wide margin inside their viewBox */
+.wmc-weather-condition-icon-slot img.wmc-meteocon {
+  transform: scale(1.25);
+}
+
+.wmc-weather-condition-icon-slot > svg {
+  display: block;
+}
+
+/* Fallback for browsers without container query support */
+@supports not (container-type: inline-size) {
+  @media (max-width: 375px) {
+    .wmc-current-state,
+    .wmc-current-temperature {
+      font-size: var(--ha-font-size-xl, 20px);
+    }
+  }
+}
+
+/* Modern browsers with container query support */
+@container wmc-container (max-width: 375px) {
+  .wmc-current-state,
+  .wmc-current-temperature {
+    font-size: var(--ha-font-size-xl, 20px);
+  }
+}

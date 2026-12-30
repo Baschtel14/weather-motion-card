@@ -1,0 +1,23 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: Was passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: YAML der Karte
+      render: yaml
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version der Karte und von Home Assistant
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Gerät und Browser oder App
