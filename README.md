@@ -1,19 +1,19 @@
 # Weather Motion Card
 
 [![Build](https://github.com/Baschtel14/weather-motion-card/actions/workflows/build.yml/badge.svg)](https://github.com/Baschtel14/weather-motion-card/actions/workflows/build.yml)
-[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Wetterkarte für Home Assistant mit scrollbarer Vorhersage, animiertem Himmel, Temperatur-Farbverlauf und animierten Wettersymbolen. Alle Optionen lassen sich im grafischen Editor einstellen (Deutsch und Englisch).
+Weather card for Home Assistant with a scrollable forecast, animated sky, temperature gradient and animated weather icons. All options can be set in the visual editor (German and English).
 
-![Weather Motion Card in sechs Wetterlagen](docs/uebersicht.png)
+![Weather Motion Card in six weather conditions](docs/uebersicht.png)
 
-Die Karte führt drei Projekte zusammen:
+The card brings three projects together:
 
-| Teil | Herkunft |
+| Part | Origin |
 | --- | --- |
-| Aufbau, Vorhersage, Diagramm, Aktionen | [Weather Forecast Card](https://github.com/troinine/ha-weather-forecast-card) |
-| Himmel und Animationen | [Animated Weather Card](https://github.com/alexsto1an/ha-ani-weather-card) |
-| Farbverlauf der Temperatur, animierte Symbole | [Clock Weather Card](https://github.com/pkissling/clock-weather-card) |
+| Layout, forecast, chart, actions | [Weather Forecast Card](https://github.com/troinine/ha-weather-forecast-card) |
+| Sky and animations | [Animated Weather Card](https://github.com/alexsto1an/ha-ani-weather-card) |
+| Temperature gradient, animated icons | [Clock Weather Card](https://github.com/pkissling/clock-weather-card) |
 
 > [!NOTE]
 > This project is mainly developed by AI.
@@ -22,18 +22,18 @@ Die Karte führt drei Projekte zusammen:
 
 ### HACS
 
-HACS kann nur öffentliche Repositories laden.
+HACS can only load public repositories.
 
-1. In HACS das Menü oben rechts öffnen und **Benutzerdefinierte Repositories** wählen.
-2. `https://github.com/Baschtel14/weather-motion-card` mit dem Typ **Dashboard** hinzufügen.
-3. Die Karte herunterladen und den Browser neu laden.
+1. In HACS, open the menu in the top right corner and select **Custom repositories**.
+2. Add `https://github.com/Baschtel14/weather-motion-card` with the type **Dashboard**.
+3. Download the card and reload the browser.
 
-### Von Hand
+### Manual
 
-1. `weather-motion-card.js` aus dem [neuesten Release](https://github.com/Baschtel14/weather-motion-card/releases/latest) nach `config/www/` kopieren.
-2. Unter **Einstellungen > Dashboards > Ressourcen** `/local/weather-motion-card.js?v=1.1.0` als JavaScript-Modul eintragen. Bei einem Update die Zahl hinter `v=` ändern, damit der Browser die neue Datei lädt.
+1. Copy `weather-motion-card.js` from the [latest release](https://github.com/Baschtel14/weather-motion-card/releases/latest) to `config/www/`.
+2. Under **Settings > Dashboards > Resources**, add `/local/weather-motion-card.js?v=1.1.0` as a JavaScript module. When you update, change the number after `v=` so that the browser loads the new file.
 
-## Schnellstart
+## Quick start
 
 ```yaml
 type: custom:weather-motion-card
@@ -42,75 +42,75 @@ forecast:
   mode: chart
 ```
 
-## Umstieg von der Weather Forecast Card
+## Switching from the Weather Forecast Card
 
-Es reicht, den Typ auf `custom:weather-motion-card` zu ändern. Beide Karten können nebeneinander installiert sein. Diese alten Optionen werden übernommen:
+Just change the type to `custom:weather-motion-card`. Both cards can be installed side by side. These old options are carried over:
 
-| Alt | Neu |
+| Old | New |
 | --- | --- |
-| `icons_path` | `icons.source: custom` und `icons.path` |
+| `icons_path` | `icons.source: custom` and `icons.path` |
 | `temperature_entity` | `current.temperature_entity` |
-| `show_condition_effects` | `animations.effects`; `false` schaltet Animationen und Himmel ab |
+| `show_condition_effects` | `animations.effects`; `false` turns off the animations and the sky |
 | `forecast.use_color_thresholds` | `forecast.temperature_colors` |
-| `show_moon_phase` | entfällt, der Mond gehört zum Effekt `stars` |
+| `show_moon_phase` | removed, the moon is part of the `stars` effect |
 
-CSS-Klassen und Variablen beginnen mit `wmc-` statt `wfc-`. Eigene card-mod-Regeln müssen entsprechend angepasst werden.
+CSS classes and variables start with `wmc-` instead of `wfc-`. Custom card-mod rules have to be adjusted accordingly.
 
-## Optionen
+## Options
 
-![Grafischer Editor mit Kacheln, Schaltern und Reglern](docs/editor.png)
+![Visual editor with tiles, switches and sliders](docs/editor.png)
 
-### Allgemein
+### General
 
-| Option | Standard | Beschreibung |
+| Option | Default | Description |
 | --- | --- | --- |
-| `entity` | Pflicht | Wetter-Entität |
-| `name` | Name der Entität | Eigener Name |
-| `show_current` | `true` | Aktuelles Wetter anzeigen |
-| `show_forecast` | `true` | Vorhersage anzeigen |
-| `forecast_types` | `both` | Geladene Vorhersagen: `both`, `daily`, `hourly` |
-| `default_forecast` | `daily` | Ansicht beim Öffnen: `daily`, `hourly` |
+| `entity` | required | Weather entity |
+| `name` | entity name | Custom name |
+| `show_current` | `true` | Show the current weather |
+| `show_forecast` | `true` | Show the forecast |
+| `forecast_types` | `both` | Forecasts to load: `both`, `daily`, `hourly` |
+| `default_forecast` | `daily` | View when opened: `daily`, `hourly` |
 
-### Aktuelles Wetter (`current`)
+### Current weather (`current`)
 
-| Option | Standard | Beschreibung |
+| Option | Default | Description |
 | --- | --- | --- |
-| `show_icon` | `true` | Wettersymbol anzeigen; ohne Symbol steht der Text ganz links |
-| `row_spacing` | `10` | Zusätzlicher Abstand über und unter der ersten Zeile in Pixeln |
-| `temperature_entity` | | Sensor statt der Temperatur des Wetterdienstes |
-| `temperature_precision` | | Nachkommastellen |
-| `show_attributes` | | `true` für alle Werte oder eine Liste, siehe Beispiel |
-| `secondary_info_attribute` | Höchst-/Tiefstwert | Zeile unter der Temperatur: Attribut, `none` oder eigene Entität |
+| `show_icon` | `true` | Show the weather icon; without it the text starts at the left edge |
+| `row_spacing` | `10` | Extra space above and below the first row in pixels |
+| `temperature_entity` | | Sensor to use instead of the weather service's temperature |
+| `temperature_precision` | | Decimal places |
+| `show_attributes` | | `true` for all values or a list, see the example |
+| `secondary_info_attribute` | high/low | Line below the temperature: attribute, `none` or a custom entity |
 
 ```yaml
 current:
   show_attributes:
     - humidity
     - name: wind_speed
-      entity: sensor.wind_garten
-    - entity: sensor.pv_leistung
+      entity: sensor.garden_wind
+    - entity: sensor.pv_power
       label: PV
       icon: mdi:solar-power
 ```
 
-### Vorhersage (`forecast`)
+### Forecast (`forecast`)
 
-| Option | Standard | Beschreibung |
+| Option | Default | Description |
 | --- | --- | --- |
-| `mode` | `simple` | `simple` (Spalten) oder `chart` (Diagramm) |
+| `mode` | `simple` | `simple` (columns) or `chart` |
 | `extra_attribute` | | `wind_bearing`, `wind_direction`, `precipitation_probability`, `uv_index` |
-| `temperature_precision` | | Nachkommastellen |
-| `temperature_colors` | `gradient` | Farbe der Linie: `gradient`, `thresholds`, `solid` |
-| `default_chart_attribute` | `temperature_and_precipitation` | Auch `apparent_temperature`, `humidity`, `pressure`, `uv_index` |
-| `show_attribute_selector` | `false` | Auswahl des Werts über dem Diagramm |
-| `show_sun_times` | `true` | Sonnenauf- und -untergang in der Stundenansicht |
-| `scroll_to_selected` | `true` | Beim Wechsel zum angetippten Tag springen |
-| `hourly_group_size` | `1` | Stunden zusammenfassen |
-| `hourly_slots`, `daily_slots` | alle | Anzahl der Einträge |
+| `temperature_precision` | | Decimal places |
+| `temperature_colors` | `gradient` | Line color: `gradient`, `thresholds`, `solid` |
+| `default_chart_attribute` | `temperature_and_precipitation` | Also `apparent_temperature`, `humidity`, `pressure`, `uv_index` |
+| `show_attribute_selector` | `false` | Value selector above the chart |
+| `show_sun_times` | `true` | Sunrise and sunset in the hourly view |
+| `scroll_to_selected` | `true` | Jump to the tapped day when switching views |
+| `hourly_group_size` | `1` | Group hours |
+| `hourly_slots`, `daily_slots` | all | Number of entries |
 
-### Temperatur-Farbverlauf (`temperature_gradient`)
+### Temperature gradient (`temperature_gradient`)
 
-Liste aus Temperatur und Farbe. Die Werte sind immer in °C, auch wenn Home Assistant °F anzeigt. Zwischen den Punkten wird gemischt. Der Verlauf gilt für das Diagramm mit `temperature_colors: gradient`.
+A list of temperatures and colors. Values are always in °C, even if Home Assistant shows °F. Colors are blended between the stops. The gradient applies to the chart with `temperature_colors: gradient`.
 
 ```yaml
 temperature_gradient:
@@ -122,91 +122,91 @@ temperature_gradient:
   - { value: 40, color: "#FFC09F" }
 ```
 
-### Wettersymbole (`icons`)
+### Weather icons (`icons`)
 
-| Option | Standard | Beschreibung |
+| Option | Default | Description |
 | --- | --- | --- |
-| `source` | `meteocons` | `meteocons`, `builtin` (einfache Symbole), `custom` (eigener Ordner) |
-| `style` | `fill` | Nur Meteocons: `fill`, `line`, `flat`, `monochrome` |
-| `animate_current` | `true` | Symbol beim aktuellen Wetter animieren |
-| `animate_forecast` | `false` | Symbole der Vorhersage animieren |
-| `current_size`, `forecast_size` | | Größe in Pixeln |
-| `path` | | Ordner mit SVG-Dateien, zum Beispiel `/local/img/weather` |
+| `source` | `meteocons` | `meteocons`, `builtin` (simple icons), `custom` (your own folder) |
+| `style` | `fill` | Meteocons only: `fill`, `line`, `flat`, `monochrome` |
+| `animate_current` | `true` | Animate the current weather icon |
+| `animate_forecast` | `false` | Animate the forecast icons |
+| `current_size`, `forecast_size` | | Size in pixels |
+| `path` | | Folder with SVG files, for example `/local/img/weather` |
 
-### Hintergrund (`background`)
+### Background (`background`)
 
-| Option | Standard | Beschreibung |
+| Option | Default | Description |
 | --- | --- | --- |
-| `mode` | `sky` | `sky` (Himmel passend zum Wetter) oder `theme` (Farben des Themes) |
-| `day_night` | `sun` | Tag und Nacht nach Sonnenstand (`sun`) oder Uhrzeit (`clock`) |
-| `sunrise_hour`, `sunset_hour` | `6`, `20` | Nur bei `clock` |
+| `mode` | `sky` | `sky` (sky matching the weather) or `theme` (theme colors) |
+| `day_night` | `sun` | Day and night by the position of the sun (`sun`) or by time (`clock`) |
+| `sunrise_hour`, `sunset_hour` | `6`, `20` | Only with `clock` |
 | `sun_entity` | `sun.sun` | |
-| `moon_entity` | | [Mond-Sensor](https://www.home-assistant.io/integrations/moon/); ohne ihn wird die Mondphase berechnet |
+| `moon_entity` | | [Moon sensor](https://www.home-assistant.io/integrations/moon/); without it the moon phase is calculated |
 | `colors` | | `sunny`, `cloudy`, `rainy`, `stormy`, `snowy`, `windy`, `text`, `temperature`, `sun`, `rain`, `snow` |
 
-### Animationen (`animations`)
+### Animations (`animations`)
 
-| Option | Standard | Beschreibung |
+| Option | Default | Description |
 | --- | --- | --- |
-| `enabled` | `true` | Animationen anzeigen |
-| `effects` | alle | `sun`, `clouds`, `rain`, `snow`, `sleet`, `wind`, `lightning`, `fog`, `stars` |
-| `amount` | `auto` | Stärke nach Wetterdaten (`auto`) oder nach `settings` (`manual`) |
-| `rain_rate_entity`, `wind_speed_entity` | | Eigene Sensoren für die Stärke |
-| `weather_clouds` | `true` | Wolken auch bei Regen, Schnee, Gewitter und bewölktem Wind |
-| `cloud_shapes` | `varied` | `varied` oder `original` |
-| `lightning_shake` | `false` | Karte bei Blitzen wackeln lassen |
-| `spill_particles` | `false` | Regen und Schnee über den Kartenrand |
+| `enabled` | `true` | Show animations |
+| `effects` | all | `sun`, `clouds`, `rain`, `snow`, `sleet`, `wind`, `lightning`, `fog`, `stars` |
+| `amount` | `auto` | Intensity from weather data (`auto`) or from `settings` (`manual`) |
+| `rain_rate_entity`, `wind_speed_entity` | | Your own sensors for the intensity |
+| `weather_clouds` | `true` | Clouds also with rain, snow, thunderstorms and cloudy wind |
+| `cloud_shapes` | `varied` | `varied` or `original` |
+| `lightning_shake` | `false` | Shake the card when lightning strikes |
+| `spill_particles` | `false` | Let rain and snow fall past the edge of the card |
 | `seasonal` | `off` | `off`, `auto`, `christmas`, `new_year`, `halloween`, `meteors`, `national_day`, `lanterns`, `fireflies` |
-| `seasonal_lights`, `seasonal_flyovers`, `seasonal_sky`, `seasonal_snow` | `true` | Teile der Jahreszeiten-Effekte |
-| `seasonal_lights_style` | `warm` | `warm` oder `multi` |
-| `country` | | Land für den Nationalfeiertag, zum Beispiel `DE`; ohne Angabe gilt das Land aus Home Assistant |
-| `aurora_entity` | | Sensor der [Aurora-Integration](https://www.home-assistant.io/integrations/aurora/) |
-| `flights_entity` | | Sensor der [Flightradar24-Integration](https://github.com/AlexandrErohin/home-assistant-flightradar24) |
-| `show_flight_labels` | `true` | Flüge beschriften |
+| `seasonal_lights`, `seasonal_flyovers`, `seasonal_sky`, `seasonal_snow` | `true` | Parts of the seasonal effects |
+| `seasonal_lights_style` | `warm` | `warm` or `multi` |
+| `country` | | Country for the national day, for example `DE`; if not set, the country from Home Assistant is used |
+| `aurora_entity` | | Sensor of the [Aurora integration](https://www.home-assistant.io/integrations/aurora/) |
+| `flights_entity` | | Sensor of the [Flightradar24 integration](https://github.com/AlexandrErohin/home-assistant-flightradar24) |
+| `show_flight_labels` | `true` | Label flights |
 | `flight_label` | `flight` | `flight`, `route`, `both` |
-| `plane_speed` | `1` | Geschwindigkeit der Flugzeuge |
-| `planes_on_load` | `false` | Flugzeuge auch beim Öffnen zeigen |
+| `plane_speed` | `1` | Speed of the planes |
+| `planes_on_load` | `false` | Also show planes when the card opens |
 
-Werte unter `settings` bei `amount: manual`:
+Values under `settings` with `amount: manual`:
 
-| Option | Standard | Bereich |
+| Option | Default | Range |
 | --- | --- | --- |
-| `wind_speed` | `2` | 0,1 bis 15 |
-| `rain_count`, `snow_count`, `leaf_count` | `1` | 0,1 bis 10 |
-| `cloud_count` | `3` | 1 bis 20 |
-| `cloud_size` | `1` | 0,3 bis 2,5 |
-| `splash_bounce` | `80` | 40 bis 120 |
+| `wind_speed` | `2` | 0.1 to 15 |
+| `rain_count`, `snow_count`, `leaf_count` | `1` | 0.1 to 10 |
+| `cloud_count` | `3` | 1 to 20 |
+| `cloud_size` | `1` | 0.3 to 2.5 |
+| `splash_bounce` | `80` | 40 to 120 |
 
-### Leistung (`performance`)
+### Performance (`performance`)
 
-| Option | Standard | Beschreibung |
+| Option | Default | Description |
 | --- | --- | --- |
 | `quality` | `auto` | `auto`, `high`, `medium`, `low` |
-| `max_fps` | nach Qualität | Höchste Bildrate |
-| `pause_unfocused` | `false` | Pausieren, wenn das Fenster nicht aktiv ist |
-| `webgl` | `false` | Regen und Schnee mit der Grafikkarte zeichnen |
+| `max_fps` | by quality | Maximum frame rate |
+| `pause_unfocused` | `false` | Pause when the window is not active |
+| `webgl` | `false` | Draw rain and snow with the graphics card |
 
-| Qualität | Teilchen | Bilder pro Sekunde |
+| Quality | Particles | Frames per second |
 | --- | --- | --- |
-| `high` | 100 % | 60 |
-| `medium` | 65 % | 30 |
-| `low` | 40 % | 24 |
+| `high` | 100% | 60 |
+| `medium` | 65% | 30 |
+| `low` | 40% | 24 |
 
-- `auto` wählt die Stufe nach dem Gerät und schaltet einmal zurück, wenn es ruckelt.
-- Außerhalb des sichtbaren Bereichs stehen die Animationen still.
-- Die Systemeinstellung „Bewegung reduzieren“ wird beachtet.
-- Bei schwachen Geräten helfen `quality: low` und `animate_forecast: false` am meisten.
+- `auto` picks the level for the device and steps down once if the animation stutters.
+- Animations stop while the card is outside the visible area.
+- The system setting for reduced motion is respected.
+- On slow devices, `quality: low` and `animate_forecast: false` help the most.
 
-### Interaktionen
+### Interactions
 
-`tap_action`, `hold_action` und `double_tap_action` gelten für die Karte. Unter `forecast_action` stehen dieselben drei für die Vorhersage. Dort gibt es zusätzlich:
+`tap_action`, `hold_action` and `double_tap_action` apply to the card. The same three are available for the forecast under `forecast_action`, which also supports:
 
-- `toggle-forecast`: zwischen täglich und stündlich wechseln (Standard beim Tippen)
-- `select-forecast-attribute`: nächsten Wert im Diagramm zeigen (Standard beim Halten)
+- `toggle-forecast`: switch between daily and hourly (default on tap)
+- `select-forecast-attribute`: show the next value in the chart (default on hold)
 
-## Entwicklung
+## Development
 
-Benötigt Node.js ab Version 20.
+Requires Node.js 20 or later.
 
 ```powershell
 npm install
@@ -214,10 +214,10 @@ npm run dev
 npm run check
 ```
 
-`npm run dev` öffnet die Karte ohne Home Assistant unter `http://localhost:8090/demo/`. `npm run check` prüft Typen, Stil und Tests und baut `dist/weather-motion-card.js`.
+`npm run dev` serves the card without Home Assistant at `http://localhost:8090/demo/`. `npm run check` checks types, code style and tests, and builds `dist/weather-motion-card.js`.
 
-Für ein Release die Version in `package.json` und `CHANGELOG.md` erhöhen und einen passenden Tag pushen, zum Beispiel `v1.0.1`. Der Eintrag aus dem Changelog wird zum Release-Text.
+For a release, increase the version in `package.json` and `CHANGELOG.md` and push a matching tag, for example `v1.0.1`. The changelog entry becomes the release text.
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE). Die Lizenzen der übernommenen Teile und Bibliotheken stehen in [NOTICE.md](NOTICE.md). GSAP hat eine eigene, kostenlose Lizenz.
+MIT, see [LICENSE](LICENSE). The licenses of the included parts and libraries are listed in [NOTICE.md](NOTICE.md). GSAP has its own free license.
