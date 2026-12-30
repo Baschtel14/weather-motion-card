@@ -177,7 +177,10 @@ export class WmcGradientEditor extends LitElement {
           appearance="filled"
           @click=${() => {
             const last = stops[stops.length - 1];
-            this._emit([...stops, { value: last.value + 10, color: last.color }]);
+            this._emit([
+              ...stops,
+              { value: last.value + 10, color: last.color },
+            ]);
           }}
         >
           <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>

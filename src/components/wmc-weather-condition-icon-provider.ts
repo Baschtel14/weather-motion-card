@@ -151,7 +151,7 @@ const snowyStates = new Set<string>(["snowy", "snowy-rainy"]);
 
 const lightningStates = new Set<string>(["lightning", "lightning-rainy"]);
 
-const getWeatherStateSVG = (
+export const getWeatherStateSVG = (
   state: string,
   nightTime?: boolean
 ): SVGTemplateResult => svg`

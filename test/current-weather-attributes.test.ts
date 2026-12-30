@@ -47,6 +47,24 @@ describe("wmc-current-weather attributes", () => {
     hass.states["weather.demo"] = weatherEntity;
   });
 
+  it("leaves the weather icon out when it is turned off", async () => {
+    const render = (current: object) =>
+      fixture<WmcCurrentWeather>(
+        html`<wmc-current-weather
+          .hass=${hass}
+          .weatherEntity=${weatherEntity}
+          .config=${{ ...baseConfig, current }}
+        ></wmc-current-weather>`
+      );
+    const icon = "wmc-weather-condition-icon-provider";
+    expect((await render({})).querySelector(icon)).not.toBeNull();
+    const el = await render({ show_icon: false });
+    expect(el.querySelector(icon)).toBeNull();
+    expect(
+      el.querySelector(".wmc-current-conditions")?.firstElementChild?.className
+    ).toBe("wmc-name-state");
+  });
+
   it("does not render attributes when config is missing", async () => {
     const el = await fixture<WmcCurrentWeather>(
       html`<wmc-current-weather

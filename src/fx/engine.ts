@@ -165,7 +165,16 @@ const USUAL_DROPS: Readonly<Record<RainKind, number>> = { light: 10, rain: 18, s
 const SNOW: ReadonlyArray<readonly [number, number]> = [[0.1, 0.4], [0.3, 0.6], [1, 1], [2.5, 1.6], [5, 2.2]];
 /** Clouds drawn by cover, and each cloudy condition's range; both draw 4 with nothing to go on */
 const CLOUDS: ReadonlyArray<readonly [number, number]> = [[0, 2], [25, 3], [50, 4], [75, 6], [100, 8]];
-const CLOUD_BAND: Readonly<Record<string, readonly [number, number]>> = { 'partly-cloudy': [3, 5], cloudy: [4, 8] };
+const CLOUD_BAND: Readonly<Record<string, readonly [number, number]>> = {
+    'partly-cloudy': [3, 5], cloudy: [4, 8],
+    'light-rain': [4, 7], rainy: [5, 8], pouring: [6, 8], stormy: [6, 8],
+    snowy: [4, 7], 'snowy-rainy': [5, 8], 'snowy-stormy': [6, 8], sleety: [5, 8], 'sleety-stormy': [6, 8],
+};
+/** Conditions with something falling from the sky: they bring their own clouds (option `weather_clouds`) */
+const FALLING = new Set(['light-rain', 'rainy', 'pouring', 'stormy', 'snowy', 'snowy-rainy', 'snowy-stormy', 'sleety', 'sleety-stormy']);
+
+/** Whether clouds belong to a state besides those its own animation draws; `windy-variant` is wind with clouds */
+export const hasWeatherClouds = (cls: string, state: string): boolean => FALLING.has(cls) || state.toLowerCase() === 'windy-variant';
 /** Fog's thickness by visibility, km; never thicker than it always was (1), so no text loses contrast */
 const FOG: ReadonlyArray<readonly [number, number]> = [[0.2, 1], [1, 0.8], [3, 0.6], [8, 0.45]];
 /** Leaves on a windy day by wind, km/h */
@@ -216,6 +225,7 @@ export function autoPicture(cls: string, inputs: EngineInputs, previous?: RainKi
         amounts.sleet = amounts.snow;
     }
     const cloudBand = CLOUD_BAND[cls];
+    if (cloudBand && FALLING.has(cls)) amounts.clouds = cloudSplit(cloudBand[0]);
     if (cloudBand && inputs.cloud !== undefined) amounts.clouds = cloudSplit(clamp(Math.round(along(CLOUDS, inputs.cloud)), cloudBand[0], cloudBand[1]));
     if (inputs.visibility !== undefined) amounts.fog = Math.round(along(FOG, inputs.visibility) * 100) / 100;
     if (inputs.wind !== undefined) amounts.leaves = Math.round(along(LEAVES, inputs.wind) * 100) / 100;

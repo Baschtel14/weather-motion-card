@@ -191,7 +191,7 @@ export class WeatherAnimationController {
      * the full stop-then-start sequence so the caller can chain another
      * applyWeatherCondition without racing.
      */
-    public async applyWeatherCondition(weatherCondition: string): Promise<void> {
+    public async applyWeatherCondition(weatherCondition: string, withClouds = false): Promise<void> {
         await this.stopAllAnimations();
         this.clearIndividualAnimationClasses();
 
@@ -201,16 +201,18 @@ export class WeatherAnimationController {
             return;
         }
 
+        const types = withClouds && !mapping.animations.includes('clouds') ? [...mapping.animations, 'clouds'] : mapping.animations;
+
         // Await every start so an in-flight applyWeatherCondition can't be
         // overlapped by another one that picks up half-initialised state.
         await Promise.all(
-            mapping.animations.filter(type => this.config.effects?.includes(type) ?? true).map((animationType: string) => {
+            types.filter(type => this.config.effects?.includes(type) ?? true).map((animationType: string) => {
                 const override = mapping.overrides?.[animationType];
                 return this.startAnimation(animationType as AnimationStateKey, override);
             })
         );
 
-        devLog(this.config.dev_mode, `Applied weather condition: ${weatherCondition} with animations: ${mapping.animations.join(', ')}`);
+        devLog(this.config.dev_mode, `Applied weather condition: ${weatherCondition} with animations: ${types.join(', ')}`);
     }
 
     public getAnimationStates(): AnimationControllerStates {

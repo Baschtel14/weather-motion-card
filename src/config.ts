@@ -7,12 +7,19 @@ import {
 } from "./types";
 import { ANIMATION_EFFECTS, AnimationEffect } from "./types-fx";
 
+/** Zusätzlicher Abstand über und unter der ersten Zeile in Pixeln */
+export const DEFAULT_ROW_SPACING = 10;
+
 export const DEFAULT_CONFIG = {
   type: "custom:weather-motion-card",
   show_current: true,
   show_forecast: true,
   default_forecast: "daily",
   forecast_types: "both",
+  current: {
+    show_icon: true,
+    row_spacing: DEFAULT_ROW_SPACING,
+  },
   forecast: {
     mode: ForecastMode.Simple,
     show_sun_times: true,
@@ -48,6 +55,7 @@ export const DEFAULT_CONFIG = {
       cloud_size: 1,
       splash_bounce: 80,
     },
+    weather_clouds: true,
     cloud_shapes: "varied",
     lightning_shake: false,
     spill_particles: false,

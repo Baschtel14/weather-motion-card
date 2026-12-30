@@ -85,12 +85,14 @@ export class WmcCurrentWeather extends LitElement {
     return html`
       <div class="wmc-current-weather">
         <div class="wmc-current-conditions">
-          <wmc-weather-condition-icon-provider
-            .config=${this.config}
-            .state=${state}
-            .isNightTime=${isNightTime}
-            .classes=${"wmc-current-icon"}
-          ></wmc-weather-condition-icon-provider>
+          ${this.config.current?.show_icon !== false
+            ? html`<wmc-weather-condition-icon-provider
+                .config=${this.config}
+                .state=${state}
+                .isNightTime=${isNightTime}
+                .classes=${"wmc-current-icon"}
+              ></wmc-weather-condition-icon-provider>`
+            : nothing}
           <div class="wmc-name-state">
             <span class="wmc-current-state">
               ${this.hass.formatEntityState(this.weatherEntity)}

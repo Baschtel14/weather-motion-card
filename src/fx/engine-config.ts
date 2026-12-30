@@ -34,6 +34,7 @@ export function toEngineConfig(config: WeatherMotionCardConfig, factor: number):
             cloudBaseSize: s.cloud_size ?? 1,
             splashBounce: s.splash_bounce ?? 80,
         } : undefined,
+        weather_clouds: an.weather_clouds !== false,
         cloud_shapes: an.cloud_shapes,
         disable_lightning_shake: an.lightning_shake === false,
         spill_particles: an.spill_particles === true,

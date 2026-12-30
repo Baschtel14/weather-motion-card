@@ -383,6 +383,8 @@ export interface AnimatedWeatherCardConfig {
     engine_mode?: 'auto' | 'manual';
     /** Weather Motion Card: nur diese Animationsarten starten */
     effects?: readonly string[];
+    /** Clouds also with rain, snow and thunderstorms */
+    weather_clouds?: boolean;
     engine_settings?: Partial<WeatherEngineSettings>;
     // Day/night cycle settings
     enable_day_night_cycle?: boolean;

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0
+
+### Neu
+
+- Wolken ziehen auch bei Regen, Schnee, Gewitter und bewölktem Wind, abschaltbar mit `animations.weather_clouds`
+- Das aktuelle Wettersymbol lässt sich ausblenden, der Text steht dann ganz links (`current.show_icon`)
+- Abstand über und unter der ersten Zeile einstellbar (`current.row_spacing`)
+- Grafischer Editor mit Bildkacheln, Symbolen, Reglern und Schaltern direkt an den Abschnitten
+
+### Geändert
+
+- Die erste Zeile hat oben und unten 10 Pixel mehr Platz, die Karte wird dadurch etwas höher
+
 ## 1.0.0
 
 Erste Version auf Basis der Weather Forecast Card 1.1.0.

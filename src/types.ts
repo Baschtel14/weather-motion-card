@@ -114,6 +114,10 @@ export interface WeatherMotionCardForecastConfig {
 }
 
 export interface WeatherMotionCardCurrentConfig {
+  /** Wettersymbol links neben dem Zustand */
+  show_icon?: boolean;
+  /** Zusätzlicher Abstand über und unter der ersten Zeile in Pixeln */
+  row_spacing?: number;
   show_attributes?:
     | boolean
     | CurrentWeatherAttributes

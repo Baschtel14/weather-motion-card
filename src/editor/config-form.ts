@@ -277,7 +277,8 @@ export const normalizeConfig = (
     const second = /^current\.secondary_(entity|label|icon)$/.exec(key);
     if (attribute) {
       const [, field, name] = attribute;
-      if (flat[key]) overrides[field as keyof typeof overrides][name] = flat[key];
+      if (flat[key])
+        overrides[field as keyof typeof overrides][name] = flat[key];
       delete flat[key];
     } else if (second) {
       if (flat[key]) secondary[second[1]] = flat[key];

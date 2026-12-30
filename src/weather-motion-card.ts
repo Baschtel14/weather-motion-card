@@ -455,8 +455,12 @@ export class WeatherMotionCard extends LitElement {
   }
 
   private getCardStyle(): Record<string, string> {
-    const { icons, background } = this.config!;
+    const { icons, background, current } = this.config!;
     const style: Record<string, string> = {};
+    const spacing = Number(current?.row_spacing);
+    if (current?.row_spacing != null && spacing >= 0) {
+      style["--wmc-row-spacing"] = `${spacing}px`;
+    }
     if (icons?.current_size) {
       style["--current-conditions-icon-size"] = `${icons.current_size}px`;
     }

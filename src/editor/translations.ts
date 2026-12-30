@@ -20,20 +20,32 @@ const de: Record<string, string> = {
   entity: "Wetter-Entität",
   name: "Name",
   "name.help": "Ersetzt den Namen der Entität.",
-  forecast_mode: "Angezeigter Inhalt",
-  "opt.forecast_mode.show_both": "Aktuelles Wetter und Vorhersage",
-  "opt.forecast_mode.show_current": "Nur aktuelles Wetter",
-  "opt.forecast_mode.show_forecast": "Nur Vorhersage",
+  "summary.icon": "Mit Symbol",
+  "summary.no_icon": "Ohne Symbol",
+  "summary.value": "1 Wetterwert",
+  "summary.values": "{n} Wetterwerte",
+  "summary.effects": "{n} von {all} Effekten",
+  "summary.aurora": "Polarlicht",
+  "summary.planes": "Flugzeuge",
+  "summary.interactions": "Tippen, Halten, Doppeltippen",
+  "summary.off": "Ausgeschaltet",
+  "summary.locked":
+    "Aktuelles Wetter oder Vorhersage muss eingeschaltet bleiben.",
 
+  "current.show_icon": "Wettersymbol anzeigen",
+  "current.show_icon.help": "Ohne Symbol steht der Text ganz links.",
+  "current.row_spacing": "Abstand über und unter der ersten Zeile",
+  "animations.weather_clouds": "Wolken auch bei Regen, Schnee und Gewitter",
   "current.temperature_entity": "Temperatursensor",
   "current.temperature_entity.help":
     "Zeigt die Temperatur dieses Sensors statt der des Wetterdienstes.",
   "current.temperature_precision": "Nachkommastellen der Temperatur",
   "current.show_attributes": "Wetterwerte",
   "current.show_attributes.help":
-    "Werte, die unter dem aktuellen Wetter stehen.",
+    "Stehen unter dem aktuellen Wetter, in der Reihenfolge der Auswahl.",
   "current.secondary_info_attribute": "Zeile unter der Temperatur",
-  "opt.current.secondary_info_attribute.auto": "Automatisch (Höchst-/Tiefstwert)",
+  "opt.current.secondary_info_attribute.auto":
+    "Automatisch (Höchst-/Tiefstwert)",
   "opt.current.secondary_info_attribute.none": "Nichts anzeigen",
   "opt.current.secondary_info_attribute.custom": "Eigene Entität",
   "current.secondary_entity": "Entität für diese Zeile",
@@ -94,7 +106,7 @@ const de: Record<string, string> = {
   "gradient.reset": "Zurücksetzen",
 
   "icons.source": "Symbolsatz",
-  "opt.icons.source.meteocons": "Animierte Symbole (Meteocons)",
+  "opt.icons.source.meteocons": "Animiert (Meteocons)",
   "opt.icons.source.builtin": "Einfache Symbole",
   "opt.icons.source.custom": "Eigener Ordner",
   "icons.style": "Stil",
@@ -112,7 +124,7 @@ const de: Record<string, string> = {
   "icons.path.help": "Zum Beispiel /local/img/weather",
 
   "background.mode": "Hintergrund",
-  "opt.background.mode.sky": "Himmel passend zum Wetter",
+  "opt.background.mode.sky": "Himmel nach Wetter",
   "opt.background.mode.theme": "Farben des Themes",
   "background.day_night": "Tag und Nacht",
   "opt.background.day_night.sun": "Nach Sonnenstand",
@@ -137,7 +149,6 @@ const de: Record<string, string> = {
   "color.snow": "Schneeflocken",
   "color.default": "Standard",
 
-  "animations.enabled": "Animationen anzeigen",
   "animations.effects": "Effekte",
   "opt.animations.effects.sun": "Sonne",
   "opt.animations.effects.clouds": "Wolken",
@@ -207,7 +218,8 @@ const de: Record<string, string> = {
   "opt.performance.quality.medium": "Mittel",
   "opt.performance.quality.low": "Niedrig",
   "performance.max_fps": "Höchste Bildrate",
-  "performance.max_fps.help": "Leer lassen, um die Qualität entscheiden zu lassen.",
+  "performance.max_fps.help":
+    "Leer lassen, um die Qualität entscheiden zu lassen.",
   "performance.pause_unfocused": "Pausieren, wenn das Fenster nicht aktiv ist",
   "performance.webgl": "Regen und Schnee mit der Grafikkarte zeichnen",
   "performance.webgl.help":
@@ -244,17 +256,29 @@ const en: Record<string, string> = {
   entity: "Weather entity",
   name: "Name",
   "name.help": "Overrides the name of the entity.",
-  forecast_mode: "Content",
-  "opt.forecast_mode.show_both": "Current weather and forecast",
-  "opt.forecast_mode.show_current": "Current weather only",
-  "opt.forecast_mode.show_forecast": "Forecast only",
+  "summary.icon": "With icon",
+  "summary.no_icon": "Without icon",
+  "summary.value": "1 weather value",
+  "summary.values": "{n} weather values",
+  "summary.effects": "{n} of {all} effects",
+  "summary.aurora": "Aurora",
+  "summary.planes": "Planes",
+  "summary.interactions": "Tap, hold, double tap",
+  "summary.off": "Turned off",
+  "summary.locked": "Current weather or forecast has to stay on.",
 
+  "current.show_icon": "Show weather icon",
+  "current.show_icon.help":
+    "Without the icon the text starts at the left edge.",
+  "current.row_spacing": "Space above and below the first row",
+  "animations.weather_clouds": "Clouds with rain, snow and thunderstorms too",
   "current.temperature_entity": "Temperature sensor",
   "current.temperature_entity.help":
     "Shows this sensor's temperature instead of the weather service's.",
   "current.temperature_precision": "Temperature decimals",
   "current.show_attributes": "Weather values",
-  "current.show_attributes.help": "Values shown below the current weather.",
+  "current.show_attributes.help":
+    "Shown below the current weather, in the order you pick them.",
   "current.secondary_info_attribute": "Line below the temperature",
   "opt.current.secondary_info_attribute.auto": "Automatic (high/low)",
   "opt.current.secondary_info_attribute.none": "Nothing",
@@ -317,7 +341,7 @@ const en: Record<string, string> = {
   "gradient.reset": "Reset",
 
   "icons.source": "Icon set",
-  "opt.icons.source.meteocons": "Animated icons (Meteocons)",
+  "opt.icons.source.meteocons": "Animated (Meteocons)",
   "opt.icons.source.builtin": "Simple icons",
   "opt.icons.source.custom": "Custom folder",
   "icons.style": "Style",
@@ -360,7 +384,6 @@ const en: Record<string, string> = {
   "color.snow": "Snowflakes",
   "color.default": "Default",
 
-  "animations.enabled": "Show animations",
   "animations.effects": "Effects",
   "opt.animations.effects.sun": "Sun",
   "opt.animations.effects.clouds": "Clouds",
@@ -443,7 +466,8 @@ const en: Record<string, string> = {
   "forecast_action.tap_action.help":
     "Default: switch between hourly and daily.",
   "forecast_action.hold_action": "Hold on the forecast",
-  "forecast_action.hold_action.help": "Default in the chart: show the next value.",
+  "forecast_action.hold_action.help":
+    "Default in the chart: show the next value.",
   "forecast_action.double_tap_action": "Double tap on the forecast",
 };
 

@@ -12,10 +12,7 @@
     var(--error-color, #db4437)
   );
   --wmc-temp-cold: var(--weather-motion-card-temp-cold-color, #2196f3);
-  --wmc-temp-freezing: var(
-    --weather-motion-card-temp-freezing-color,
-    #4fb3ff
-  );
+  --wmc-temp-freezing: var(--weather-motion-card-temp-freezing-color, #4fb3ff);
   --wmc-temp-chilly: var(--weather-motion-card-temp-chilly-color, #ffeb3b);
   --wmc-temp-mild: var(--weather-motion-card-temp-mild-color, #4caf50);
   --wmc-temp-warm: var(--weather-motion-card-temp-warm-color, #ff9800);
@@ -294,6 +291,17 @@ ha-card.wmc-over-sky .wmc-day-indicator {
   align-items: center;
   min-width: 0;
   width: 100%;
+  padding-block: var(--wmc-row-spacing, 10px);
+}
+
+/* The gap to the next block is smaller than the card padding above; level it out so the row sits centered */
+.wmc-current-conditions:not(:last-child),
+.wmc-current-weather-container:not(:last-child)
+  .wmc-current-conditions:last-child {
+  padding-bottom: calc(
+    var(--wmc-row-spacing, 10px) + var(--card-padding, 16px) -
+      var(--wmc-component-gap)
+  );
 }
 
 .wmc-name,

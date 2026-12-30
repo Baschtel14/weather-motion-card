@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { WeatherAnimationController } from './animation-controller';
 import { cardDate, cardNow } from './clock';
 import { generateCustomColorStyles } from './color-utils';
-import { autoPicture, hourAt, readEngineInputs } from './engine';
+import { autoPicture, hasWeatherClouds, hourAt, readEngineInputs } from './engine';
 import { scaleAmounts, toEngineConfig } from './engine-config';
 import { FlightTracker, readFlights } from './flight-tracker';
 import type { ForecastEntry } from './forecast-data';
@@ -60,6 +60,7 @@ export class WmcSky extends HTMLElement {
     private quality: Quality = resolveQuality(undefined);
     private downgrade = 0;
     private weatherClass?: string;
+    private withClouds = false;
     private rainKind?: RainKind;
     private fadeTimer?: number;
     private minuteTimer?: number;
@@ -283,7 +284,11 @@ export class WmcSky extends HTMLElement {
             }
         }
 
-        if (cls !== this.weatherClass) this.changeWeather(cls);
+        const withClouds = this.cfg!.weather_clouds !== false && (this.cfg!.effects?.includes('clouds') ?? true) && hasWeatherClouds(cls, String(entity.state));
+        if (cls !== this.weatherClass || withClouds !== this.withClouds) {
+            this.withClouds = withClouds;
+            this.changeWeather(cls);
+        }
         this.syncSeasons();
         this.syncFlights();
 
@@ -367,7 +372,7 @@ export class WmcSky extends HTMLElement {
             return;
         }
         if (this.paused) { this.restartOnResume = true; return; }
-        void this.controller?.applyWeatherCondition(cls);
+        void this.controller?.applyWeatherCondition(cls, this.withClouds);
     }
 
     private clearWeather(): void {

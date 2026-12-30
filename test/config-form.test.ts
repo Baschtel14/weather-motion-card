@@ -139,3 +139,29 @@ describe("editor output", () => {
     });
   });
 });
+
+describe("options for clouds, icon and row spacing", () => {
+  it("shows the defaults without writing them", () => {
+    const data = denormalizeConfig(base);
+    expect(data["animations.weather_clouds"]).toBe(true);
+    expect(data["current.show_icon"]).toBe(true);
+    expect(data["current.row_spacing"]).toBe(10);
+    expect(edit(base, {})).toEqual(base);
+  });
+
+  it("writes only what was changed and removes it on reset", () => {
+    const changed = edit(base, {
+      "current.show_icon": false,
+      "current.row_spacing": 0,
+      "animations.weather_clouds": false,
+    });
+    expect(changed).toEqual({
+      ...base,
+      current: { show_icon: false, row_spacing: 0 },
+      animations: { weather_clouds: false },
+    });
+    expect(
+      edit(changed, { "current.row_spacing": undefined }).current
+    ).toEqual({ show_icon: false });
+  });
+});

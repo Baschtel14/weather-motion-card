@@ -2,22 +2,58 @@
 import { LitElement, css, html, nothing, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import {
-  mdiChartLine,
+  mdiAirplane,
+  mdiArrowDecision,
+  mdiAutoFix,
+  mdiBat,
+  mdiCalendarClock,
+  mdiCalendarStar,
+  mdiCalendarWeek,
+  mdiChevronDown,
+  mdiClockOutline,
+  mdiCloud,
+  mdiCloudOutline,
   mdiCreation,
   mdiDelete,
+  mdiFirework,
+  mdiFlag,
+  mdiFlash,
+  mdiFolderImage,
   mdiGestureTap,
+  mdiLightbulbOutline,
+  mdiMinusCircleOutline,
+  mdiNavigationVariant,
   mdiPalette,
+  mdiPineTree,
   mdiPlaylistPlus,
+  mdiRestore,
+  mdiSnowflake,
   mdiSpeedometer,
+  mdiSpeedometerMedium,
+  mdiSpeedometerSlow,
+  mdiStarShooting,
   mdiSunThermometer,
+  mdiSwapHorizontal,
+  mdiTextBoxOutline,
   mdiThermometer,
+  mdiTuneVariant,
+  mdiUmbrellaOutline,
+  mdiViewWeek,
+  mdiWeatherFog,
+  mdiWeatherNight,
   mdiWeatherPartlyCloudy,
+  mdiWeatherRainy,
+  mdiWeatherSnowyRainy,
+  mdiWeatherSunny,
+  mdiWeatherSunnyAlert,
   mdiWeatherSunset,
+  mdiWeatherWindy,
 } from "@mdi/js";
 import memoizeOne from "memoize-one";
-import { capitalize } from "lodash-es";
+import { capitalize, mapValues } from "lodash-es";
 import { fireEvent, LovelaceCardEditor } from "custom-card-helpers";
-import { migrateConfig } from "../config";
+import { DEFAULT_ROW_SPACING, DEFAULT_CONFIG, migrateConfig } from "../config";
+import { WEATHER_ATTRIBUTE_ICON_MAP } from "../data/weather";
 import {
   CHART_ATTRIBUTES,
   CURRENT_WEATHER_ATTRIBUTES,
@@ -32,6 +68,7 @@ import {
   BackgroundColors,
   GradientStop,
   ICON_STYLES,
+  IconStyle,
   SEASONAL_MODES,
 } from "../types-fx";
 import {
@@ -40,6 +77,20 @@ import {
   normalizeConfig,
   rebuildShowAttributesWithCustom,
 } from "./config-form";
+import {
+  builtinIcon,
+  chartPicture,
+  chips,
+  columnsPicture,
+  controlStyles,
+  linePicture,
+  meteocon,
+  Option,
+  skyPicture,
+  slider,
+  SliderOptions,
+  tiles,
+} from "./controls";
 import "./gradient-editor";
 import { translator, Translate } from "./translations";
 
@@ -82,6 +133,87 @@ interface FormSchema {
   schema?: FormSchema[];
 }
 
+/** Ein eigenes Bedienelement; alles andere in einem Abschnitt zeichnet ha-form */
+interface Control {
+  control: "tiles" | "chips" | "slider";
+  name: string;
+  values?: readonly string[];
+  /** Mehrfachauswahl */
+  multiple?: boolean;
+  slider?: SliderOptions;
+}
+type Field = FormSchema | Control;
+type Segment = FormSchema[] | Control;
+
+interface Section {
+  name: string;
+  icon: string;
+  summary: string;
+  content: () => TemplateResult;
+  /** Nur bei Abschnitten, die sich abschalten lassen */
+  on?: boolean;
+  locked?: boolean;
+  toggle?: (on: boolean) => void;
+}
+
+/** Symbole der Auswahlwerte, Schlüssel wie bei den Texten */
+const OPTION_ICONS: Record<string, string> = {
+  "forecast_types.both": mdiCalendarClock,
+  "forecast_types.daily": mdiCalendarWeek,
+  "forecast_types.hourly": mdiClockOutline,
+  "default_forecast.daily": mdiCalendarWeek,
+  "default_forecast.hourly": mdiClockOutline,
+  "forecast.extra_attribute.none": mdiMinusCircleOutline,
+  "forecast.extra_attribute.wind_bearing": mdiNavigationVariant,
+  "forecast.extra_attribute.wind_direction": mdiWeatherWindy,
+  "forecast.extra_attribute.precipitation_probability": mdiUmbrellaOutline,
+  "forecast.extra_attribute.uv_index": mdiWeatherSunnyAlert,
+  "icons.source.custom": mdiFolderImage,
+  "background.day_night.sun": mdiWeatherSunset,
+  "background.day_night.clock": mdiClockOutline,
+  "animations.effects.sun": mdiWeatherSunny,
+  "animations.effects.clouds": mdiCloud,
+  "animations.effects.rain": mdiWeatherRainy,
+  "animations.effects.snow": mdiSnowflake,
+  "animations.effects.sleet": mdiWeatherSnowyRainy,
+  "animations.effects.wind": mdiWeatherWindy,
+  "animations.effects.lightning": mdiFlash,
+  "animations.effects.fog": mdiWeatherFog,
+  "animations.effects.stars": mdiWeatherNight,
+  "animations.amount.auto": mdiAutoFix,
+  "animations.amount.manual": mdiTuneVariant,
+  "animations.cloud_shapes.varied": mdiCloudOutline,
+  "animations.cloud_shapes.original": mdiCloud,
+  "animations.seasonal.off": mdiMinusCircleOutline,
+  "animations.seasonal.auto": mdiCalendarStar,
+  "animations.seasonal.christmas": mdiPineTree,
+  "animations.seasonal.new_year": mdiFirework,
+  "animations.seasonal.halloween": mdiBat,
+  "animations.seasonal.meteors": mdiStarShooting,
+  "animations.seasonal.national_day": mdiFlag,
+  "animations.seasonal.lanterns": mdiLightbulbOutline,
+  "animations.seasonal.fireflies": mdiCreation,
+  "animations.flight_label.flight": mdiAirplane,
+  "animations.flight_label.route": mdiArrowDecision,
+  "animations.flight_label.both": mdiTextBoxOutline,
+  "performance.quality.auto": mdiAutoFix,
+  "performance.quality.high": mdiSpeedometer,
+  "performance.quality.medium": mdiSpeedometerMedium,
+  "performance.quality.low": mdiSpeedometerSlow,
+};
+
+/** Aufeinanderfolgende Formularfelder teilen sich ein ha-form */
+const segments = (fields: Field[]): Segment[] => {
+  const result: Segment[] = [];
+  for (const field of fields) {
+    const last = result[result.length - 1];
+    if ("control" in field) result.push(field);
+    else if (Array.isArray(last)) last.push(field);
+    else result.push([field]);
+  }
+  return result;
+};
+
 const BOOLEAN = { boolean: {} };
 const PRECISION = {
   number: { min: 0, max: MAX_TEMPERATURE_PRECISION, mode: "box" },
@@ -99,7 +231,19 @@ const grid = (...schema: FormSchema[]): FormSchema => ({
   type: "grid",
   schema,
 });
-const when = <T,>(condition: unknown, ...items: T[]): T[] =>
+const range = (
+  name: string,
+  min: number,
+  max: number,
+  step: number,
+  fallback: number,
+  unit?: string
+): Control => ({
+  control: "slider",
+  name,
+  slider: { min, max, step, fallback, unit },
+});
+const when = <T>(condition: unknown, ...items: T[]): T[] =>
   condition ? items : [];
 
 @customElement("weather-motion-card-editor")
@@ -109,6 +253,9 @@ export class WeatherMotionCardEditor
 {
   @property({ attribute: false }) public hass!: ExtendedHomeAssistant;
   @state() private _config?: WeatherMotionCardConfig;
+  @state() private _open?: string;
+  /** Wert eines Reglers, solange er gezogen wird */
+  @state() private _drag?: { name: string; value: number };
 
   public setConfig(config: WeatherMotionCardConfig): void {
     this._config = config;
@@ -124,86 +271,334 @@ export class WeatherMotionCardEditor
   protected render(): TemplateResult | typeof nothing {
     if (!this.hass || !this._config) return nothing;
 
-    const t = this._t;
     const data = this._data(this._config);
-    const s = this._schemas(data, t, this.hass.states?.[data.entity]);
+    const s = this._schemas(data, this._t, this.hass.states?.[data.entity]);
+
+    return html`
+      ${this._fields(s.general)}
+      <div class="sections">
+        ${this._sections(data, s).map((section) =>
+          this._renderSection(section)
+        )}
+      </div>
+    `;
+  }
+
+  private _sections(data: FormData, s: Record<string, Segment[]>): Section[] {
+    const t = this._t;
+    const option = (name: string) => t(`opt.${name}.${data[name]}`);
+    const join = (...parts: (string | false | undefined)[]) =>
+      parts.filter(Boolean).join(" · ");
     const chart = data["forecast.mode"] === "chart";
     const current = data.forecast_mode !== "show_forecast";
     const forecast = data.forecast_mode !== "show_current";
     const animated = data["animations.enabled"] !== false;
+    const effects: string[] = data["animations.effects"] ?? [];
+    const values =
+      (data["current.show_attributes"]?.length ?? 0) +
+      this._customAttributes().length;
+    const seasonal = this._seasonal(data);
 
-    return html`
-      ${this._form(s.general)}
-      ${current
-        ? this._group(
-            "current",
-            mdiThermometer,
-            html`
-              ${this._form(s.current)}
-              ${s.overrides.length
-                ? this._group("overrides", undefined, this._form(s.overrides))
-                : nothing}
-              ${this._group("custom", undefined, this._renderCustomAttributes())}
-            `
-          )
-        : nothing}
-      ${forecast
-        ? this._group("forecast", mdiChartLine, this._form(s.forecast))
-        : nothing}
-      ${forecast && chart
-        ? this._group(
-            "gradient",
-            mdiSunThermometer,
-            html`
-              ${this._form(s.gradient)}
-              ${data["forecast.temperature_colors"] === "gradient"
-                ? html`<wmc-gradient-editor
-                    .t=${t}
-                    .gradient=${data.temperature_gradient}
-                    @gradient-changed=${this._gradientChanged}
-                  ></wmc-gradient-editor>`
-                : nothing}
-            `
-          )
-        : nothing}
-      ${this._group("icons", mdiWeatherPartlyCloudy, this._form(s.icons))}
-      ${this._group(
-        "background",
-        mdiWeatherSunset,
-        html`
-          ${this._form(s.background)}
+    return [
+      {
+        name: "current",
+        icon: mdiThermometer,
+        summary: join(
+          t(
+            data["current.show_icon"] === false
+              ? "summary.no_icon"
+              : "summary.icon"
+          ),
+          values === 1
+            ? t("summary.value")
+            : t("summary.values").replace("{n}", String(values))
+        ),
+        on: current,
+        locked: current && !forecast,
+        toggle: (on) =>
+          this._commit({ forecast_mode: on ? "show_both" : "show_forecast" }),
+        content: () => html`
+          ${this._fields(s.current)}
+          ${s.overrides.length
+            ? this._group(
+                "overrides",
+                mdiSwapHorizontal,
+                this._fields(s.overrides)
+              )
+            : nothing}
+          ${this._group(
+            "custom",
+            mdiPlaylistPlus,
+            this._renderCustomAttributes()
+          )}
+        `,
+      },
+      {
+        name: "forecast",
+        icon: mdiViewWeek,
+        summary: join(option("forecast.mode"), option("forecast_types")),
+        on: forecast,
+        locked: forecast && !current,
+        toggle: (on) =>
+          this._commit({ forecast_mode: on ? "show_both" : "show_current" }),
+        content: () => this._fields(s.forecast),
+      },
+      ...when(forecast && chart, {
+        name: "gradient",
+        icon: mdiSunThermometer,
+        summary: option("forecast.temperature_colors"),
+        content: () => html`
+          ${this._fields(s.gradient)}
+          ${data["forecast.temperature_colors"] === "gradient"
+            ? html`<wmc-gradient-editor
+                .t=${t}
+                .gradient=${data.temperature_gradient}
+                @gradient-changed=${this._gradientChanged}
+              ></wmc-gradient-editor>`
+            : nothing}
+        `,
+      }),
+      {
+        name: "icons",
+        icon: mdiWeatherPartlyCloudy,
+        summary: join(
+          option("icons.source"),
+          data["icons.source"] === "meteocons" && option("icons.style")
+        ),
+        content: () => this._fields(s.icons),
+      },
+      {
+        name: "background",
+        icon: mdiPalette,
+        summary: join(
+          option("background.mode"),
+          option("background.day_night")
+        ),
+        content: () => html`
+          ${this._fields(s.background)}
           ${data["background.mode"] === "sky"
             ? this._group("colors", mdiPalette, this._renderColors(data))
             : nothing}
-        `
-      )}
-      ${this._group(
-        "animations",
-        mdiCreation,
-        html`
-          ${this._form(s.animations)}
-          ${animated
-            ? this._group("extras", undefined, this._form(s.extras))
+        `,
+      },
+      {
+        name: "animations",
+        icon: mdiCreation,
+        summary: join(
+          t("summary.effects")
+            .replace("{n}", String(effects.length))
+            .replace("{all}", String(ANIMATION_EFFECTS.length)),
+          `${t("animations.amount")}: ${option("animations.amount")}`
+        ),
+        on: animated,
+        toggle: (on) => this._commit({ "animations.enabled": on }),
+        content: () => this._fields(s.animations),
+      },
+      ...when(
+        animated,
+        {
+          name: "extras",
+          icon: mdiCalendarStar,
+          summary: join(
+            t(`opt.animations.seasonal.${seasonal}`),
+            data["animations.aurora_entity"] && t("summary.aurora"),
+            data["animations.flights_entity"] && t("summary.planes")
+          ),
+          content: () => this._fields(s.extras),
+        },
+        {
+          name: "performance",
+          icon: mdiSpeedometer,
+          summary: `${t("performance.quality")}: ${option("performance.quality")}`,
+          content: () => this._fields(s.performance),
+        }
+      ),
+      {
+        name: "interactions",
+        icon: mdiGestureTap,
+        summary: t("summary.interactions"),
+        content: () => this._fields(s.interactions),
+      },
+    ];
+  }
+
+  private _renderSection(section: Section): TemplateResult {
+    const { name, icon, toggle } = section;
+    const off = section.on === false;
+    const open = !off && this._open === name;
+    const title = this._t(`group.${name}`);
+    const flip = () => {
+      if (!off) this._open = open ? undefined : name;
+    };
+    return html`
+      <div
+        class="section ${open ? "open" : ""} ${off ? "off" : ""}"
+        data-section=${name}
+      >
+        <div class="section-head">
+          <button
+            type="button"
+            class="section-button"
+            aria-expanded=${open ? "true" : "false"}
+            ?disabled=${off}
+            @click=${flip}
+          >
+            <span class="section-icon"
+              ><ha-svg-icon .path=${icon}></ha-svg-icon
+            ></span>
+            <span class="section-titles">
+              <span class="section-name">${title}</span>
+              <span class="section-summary"
+                >${off ? this._t("summary.off") : section.summary}</span
+              >
+            </span>
+          </button>
+          ${toggle
+            ? html`<ha-switch
+                .checked=${!off}
+                .disabled=${!!section.locked}
+                aria-label=${title}
+                title=${section.locked ? this._t("summary.locked") : ""}
+                @change=${(ev: Event) => {
+                  ev.stopPropagation();
+                  const on = (ev.target as HTMLInputElement).checked;
+                  if (on) this._open = name;
+                  else if (open) this._open = undefined;
+                  toggle(on);
+                }}
+              ></ha-switch>`
             : nothing}
-        `
-      )}
-      ${animated
-        ? this._group("performance", mdiSpeedometer, this._form(s.performance))
-        : nothing}
-      ${this._group("interactions", mdiGestureTap, this._form(s.interactions))}
+          <ha-svg-icon
+            class="chevron"
+            .path=${mdiChevronDown}
+            @click=${flip}
+          ></ha-svg-icon>
+        </div>
+        ${open
+          ? html`<div class="section-body">${section.content()}</div>`
+          : nothing}
+      </div>
     `;
+  }
+
+  private _fields(list: Segment[]): TemplateResult {
+    return html`${list.map((segment) =>
+      Array.isArray(segment) ? this._form(segment) : this._control(segment)
+    )}`;
+  }
+
+  private _control(field: Control): TemplateResult {
+    const { name, values = [] } = field;
+    const t = this._t;
+    const data = this._data(this._config!);
+    const label = t(name);
+    const help = t(`${name}.help`) || undefined;
+    const value =
+      name === "animations.seasonal" ? this._seasonal(data) : data[name];
+
+    if (field.control === "slider") {
+      return slider(
+        label,
+        help,
+        field.slider!,
+        this._drag?.name === name ? this._drag.value : value,
+        this._number,
+        { icon: mdiRestore, label: t("gradient.reset") },
+        (dragged) => (this._drag = { name, value: dragged }),
+        (changed) => {
+          this._drag = undefined;
+          this._commit({ [name]: changed });
+        }
+      );
+    }
+
+    const options = values.map(
+      (option): Option => ({
+        value: option,
+        label: t(`opt.${name}.${option}`) || this._attributeName(option),
+        icon:
+          OPTION_ICONS[`${name}.${option}`] ??
+          (name === "current.show_attributes"
+            ? WEATHER_ATTRIBUTE_ICON_MAP[option as CurrentWeatherAttributes]
+            : undefined),
+        picture: this._picture(name, option, data),
+      })
+    );
+    if (field.control === "tiles") {
+      return tiles(label, help, options, value, (v) =>
+        this._commit({ [name]: v })
+      );
+    }
+    const selected: string[] = field.multiple ? (value ?? []) : [value];
+    return chips(label, help, options, selected, (v) => {
+      if (!field.multiple) {
+        if (v !== value) this._commit({ [name]: v });
+        return;
+      }
+      const next = selected.includes(v)
+        ? selected.filter((old) => old !== v)
+        : [...selected, v];
+      this._commit({
+        // Die Effekte haben eine feste Reihenfolge, die Wetterwerte die der Auswahl
+        [name]:
+          name === "animations.effects"
+            ? values.filter((option) => next.includes(option))
+            : next,
+      });
+    });
+  }
+
+  private _picture(
+    name: string,
+    option: string,
+    data: FormData
+  ): TemplateResult | undefined {
+    const style = data["icons.style"] ?? "fill";
+    switch (name) {
+      case "forecast.mode":
+        return option === "chart" ? chartPicture() : columnsPicture();
+      case "background.mode":
+        return skyPicture(option === "sky");
+      case "forecast.temperature_colors":
+        return linePicture(option, data.temperature_gradient);
+      case "icons.style":
+        return meteocon(
+          "thunderstorms-rain",
+          option as IconStyle,
+          false,
+          this._textColor()
+        );
+      case "icons.source":
+        if (option === "meteocons") {
+          return meteocon("partly-cloudy-day", style, true, this._textColor());
+        }
+        return option === "builtin" ? builtinIcon() : undefined;
+    }
+    return undefined;
+  }
+
+  private _textColor(): string {
+    return getComputedStyle(this).color || "#888";
+  }
+
+  private _number = (value: number): string =>
+    value.toLocaleString(this.hass.locale?.language ?? this.hass.language, {
+      maximumFractionDigits: 2,
+    });
+
+  private _seasonal(data: FormData): string {
+    const value = data["animations.seasonal"];
+    return value === true ? "auto" : value || "off";
   }
 
   private _group(
     name: string,
-    icon: string | undefined,
+    icon: string,
     content: TemplateResult
   ): TemplateResult {
     return html`
       <ha-expansion-panel outlined data-group=${name}>
-        ${icon
-          ? html`<ha-svg-icon slot="leading-icon" .path=${icon}></ha-svg-icon>`
-          : nothing}
+        <ha-svg-icon slot="leading-icon" .path=${icon}></ha-svg-icon>
         <div slot="header" role="heading" aria-level="3">
           ${this._t(`group.${name}`)}
         </div>
@@ -245,7 +640,20 @@ export class WeatherMotionCardEditor
           },
         },
       });
-      const toggle = (name: string): FormSchema => ({ name, selector: BOOLEAN });
+      const toggle = (name: string): FormSchema => ({
+        name,
+        selector: BOOLEAN,
+      });
+      const pick = (name: string, values: readonly string[]): Field => ({
+        control: "tiles",
+        name,
+        values,
+      });
+      const chip = (
+        name: string,
+        values: readonly string[],
+        multiple = false
+      ): Field => ({ control: "chips", name, values, multiple });
 
       const chart = data["forecast.mode"] === "chart";
       const current = data.forecast_mode !== "show_forecast";
@@ -253,17 +661,16 @@ export class WeatherMotionCardEditor
       const types = data.forecast_types;
       const animated = data["animations.enabled"] !== false;
       const effects: string[] = data["animations.effects"] ?? [];
-      const has = (...names: string[]) => names.some((n) => effects.includes(n));
+      const has = (...names: string[]) =>
+        names.some((n) => effects.includes(n));
       const manual = data["animations.amount"] === "manual";
-      const seasonal =
-        data["animations.seasonal"] === true
-          ? "auto"
-          : data["animations.seasonal"] || "off";
+      const seasonal = this._seasonal(data);
+      const showIcon = data["current.show_icon"] !== false;
       const secondary = data["current.secondary_info_attribute"];
       const attributes: CurrentWeatherAttributes[] =
         data["current.show_attributes"] ?? [];
 
-      return {
+      const fields: Record<string, Field[]> = {
         general: [
           {
             name: "entity",
@@ -271,10 +678,15 @@ export class WeatherMotionCardEditor
             selector: { entity: { domain: "weather" } },
           },
           { name: "name", selector: { text: {} } },
-          select("forecast_mode", ["show_both", "show_current", "show_forecast"]),
         ],
         current: [
-          { name: "current.temperature_entity", selector: sensor("temperature") },
+          toggle("current.show_icon"),
+          range("current.row_spacing", 0, 40, 1, DEFAULT_ROW_SPACING, "px"),
+          chip("current.show_attributes", CURRENT_WEATHER_ATTRIBUTES, true),
+          {
+            name: "current.temperature_entity",
+            selector: sensor("temperature"),
+          },
           { name: "current.temperature_precision", selector: PRECISION },
           select("current.secondary_info_attribute", [
             "auto",
@@ -296,10 +708,7 @@ export class WeatherMotionCardEditor
               { name: "current.secondary_icon", selector: { icon: {} } }
             )
           ),
-          select("current.show_attributes", CURRENT_WEATHER_ATTRIBUTES, {
-            multiple: true,
-          }),
-        ] as FormSchema[],
+        ],
         overrides: attributes.flatMap((name): FormSchema[] => [
           {
             name: `current.attribute_entity_${name}`,
@@ -314,18 +723,18 @@ export class WeatherMotionCardEditor
           ),
         ]),
         forecast: [
-          select("forecast.mode", ["simple", "chart"]),
-          select("forecast_types", ["both", "daily", "hourly"]),
+          pick("forecast.mode", ["simple", "chart"]),
+          pick("forecast_types", ["both", "daily", "hourly"]),
           ...when(
             types === "both",
-            select("default_forecast", ["daily", "hourly"])
+            chip("default_forecast", ["daily", "hourly"])
           ),
           ...when(
             chart,
             select("forecast.default_chart_attribute", CHART_ATTRIBUTES),
             toggle("forecast.show_attribute_selector")
           ),
-          select("forecast.extra_attribute", [
+          chip("forecast.extra_attribute", [
             "none",
             "wind_bearing",
             "wind_direction",
@@ -348,38 +757,33 @@ export class WeatherMotionCardEditor
           ),
         ],
         gradient: [
-          select("forecast.temperature_colors", [
+          pick("forecast.temperature_colors", [
             "gradient",
             "thresholds",
             "solid",
           ]),
         ],
         icons: [
-          select("icons.source", ["meteocons", "builtin", "custom"]),
+          pick("icons.source", ["meteocons", "builtin", "custom"]),
           ...when(
             data["icons.source"] === "meteocons",
-            select("icons.style", ICON_STYLES),
-            ...when(current, toggle("icons.animate_current")),
+            pick("icons.style", ICON_STYLES),
+            ...when(current && showIcon, toggle("icons.animate_current")),
             ...when(forecast, toggle("icons.animate_forecast"))
           ),
           ...when(data["icons.source"] === "custom", {
             name: "icons.path",
             selector: { text: {} },
           }),
-          grid(
-            ...when(current, {
-              name: "icons.current_size",
-              selector: { number: { min: 24, max: 128, mode: "box", unit_of_measurement: "px" } },
-            }),
-            ...when(forecast, {
-              name: "icons.forecast_size",
-              selector: { number: { min: 16, max: 64, mode: "box", unit_of_measurement: "px" } },
-            })
+          ...when(
+            current && showIcon,
+            range("icons.current_size", 24, 128, 2, 64, "px")
           ),
+          ...when(forecast, range("icons.forecast_size", 16, 64, 2, 36, "px")),
         ],
         background: [
-          select("background.mode", ["sky", "theme"]),
-          select("background.day_night", ["sun", "clock"]),
+          pick("background.mode", ["sky", "theme"]),
+          pick("background.day_night", ["sun", "clock"]),
           ...(data["background.day_night"] === "clock"
             ? [
                 grid(
@@ -399,13 +803,11 @@ export class WeatherMotionCardEditor
           }),
         ],
         animations: [
-          toggle("animations.enabled"),
           ...(animated
             ? [
-                select("animations.effects", ANIMATION_EFFECTS, {
-                  multiple: true,
-                }),
-                select("animations.amount", ["auto", "manual"]),
+                chip("animations.effects", ANIMATION_EFFECTS, true),
+                ...when(has("clouds"), toggle("animations.weather_clouds")),
+                pick("animations.amount", ["auto", "manual"]),
                 ...when(!manual && has("rain"), {
                   name: "animations.rain_rate_entity",
                   selector: sensor(),
@@ -417,7 +819,7 @@ export class WeatherMotionCardEditor
                 ...(manual ? this._amountSchema(has) : []),
                 ...when(
                   has("clouds"),
-                  select("animations.cloud_shapes", ["varied", "original"])
+                  chip("animations.cloud_shapes", ["varied", "original"])
                 ),
                 ...when(has("lightning"), toggle("animations.lightning_shake")),
                 ...when(
@@ -428,13 +830,13 @@ export class WeatherMotionCardEditor
             : []),
         ],
         extras: [
-          select("animations.seasonal", SEASONAL_MODES),
+          chip("animations.seasonal", SEASONAL_MODES),
           ...when(
             ["auto", "christmas", "halloween"].includes(seasonal),
             toggle("animations.seasonal_lights"),
             ...when(
               data["animations.seasonal_lights"] !== false,
-              select("animations.seasonal_lights_style", ["warm", "multi"])
+              chip("animations.seasonal_lights_style", ["warm", "multi"])
             )
           ),
           ...when(
@@ -463,17 +865,14 @@ export class WeatherMotionCardEditor
             toggle("animations.show_flight_labels"),
             ...when(
               data["animations.show_flight_labels"] !== false,
-              select("animations.flight_label", ["flight", "route", "both"])
+              chip("animations.flight_label", ["flight", "route", "both"])
             ),
-            {
-              name: "animations.plane_speed",
-              selector: number(0.25, 2, 0.25, "slider"),
-            },
+            range("animations.plane_speed", 0.25, 2, 0.25, 1),
             toggle("animations.planes_on_load")
           ),
         ],
         performance: [
-          select("performance.quality", ["auto", "high", "medium", "low"]),
+          pick("performance.quality", ["auto", "high", "medium", "low"]),
           { name: "performance.max_fps", selector: number(10, 60) },
           toggle("performance.pause_unfocused"),
           toggle("performance.webgl"),
@@ -499,27 +898,37 @@ export class WeatherMotionCardEditor
           ),
         ],
       };
+      return mapValues(fields, segments);
     }
   );
 
-  private _amountSchema(has: (...names: string[]) => boolean): FormSchema[] {
-    const slider = (name: string, min: number, max: number, step: number) => ({
-      name: `animations.settings.${name}`,
-      selector: number(min, max, step, "slider"),
-    });
+  private _amountSchema(has: (...names: string[]) => boolean): Field[] {
+    const setting = (
+      name: keyof typeof DEFAULT_CONFIG.animations.settings,
+      min: number,
+      max: number,
+      step: number
+    ) =>
+      range(
+        `animations.settings.${name}`,
+        min,
+        max,
+        step,
+        DEFAULT_CONFIG.animations.settings[name]
+      );
     return [
-      slider("wind_speed", 0.1, 15, 0.1),
+      setting("wind_speed", 0.1, 15, 0.1),
       ...when(
         has("rain"),
-        slider("rain_count", 0.1, 10, 0.1),
-        slider("splash_bounce", 40, 120, 5)
+        setting("rain_count", 0.1, 10, 0.1),
+        setting("splash_bounce", 40, 120, 5)
       ),
-      ...when(has("snow", "sleet"), slider("snow_count", 0.1, 10, 0.1)),
-      ...when(has("wind"), slider("leaf_count", 0.1, 10, 0.1)),
+      ...when(has("snow", "sleet"), setting("snow_count", 0.1, 10, 0.1)),
+      ...when(has("wind"), setting("leaf_count", 0.1, 10, 0.1)),
       ...when(
         has("clouds"),
-        slider("cloud_count", 1, 20, 1),
-        slider("cloud_size", 0.3, 2.5, 0.1)
+        setting("cloud_count", 1, 20, 1),
+        setting("cloud_size", 0.3, 2.5, 0.1)
       ),
     ];
   }
@@ -654,51 +1063,150 @@ export class WeatherMotionCardEditor
     );
   }
 
-  static styles = css`
-    :host {
-      display: block;
-    }
-    ha-expansion-panel {
-      display: block;
-      margin-top: 16px;
-      --expansion-panel-content-padding: 0;
-      --ha-card-border-radius: var(--ha-border-radius-md, 12px);
-      border-radius: var(--ha-border-radius-md, 12px);
-    }
-    ha-svg-icon[slot="leading-icon"] {
-      color: var(--secondary-text-color);
-    }
-    .content {
-      padding: 12px;
-    }
-    .content ha-form + wmc-gradient-editor {
-      margin-top: 16px;
-    }
-    .content p {
-      margin: 0 0 16px;
-      color: var(--secondary-text-color);
-    }
-    .colors {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-    }
-    .custom-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .custom-row ha-form {
-      flex: 1;
-      min-width: 0;
-    }
-    .custom-row ha-icon-button {
-      --mdc-icon-button-size: 40px;
-      margin-top: 4px;
-      color: var(--secondary-text-color);
-    }
-  `;
+  static styles = [
+    controlStyles,
+    css`
+      :host {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      ha-form {
+        display: block;
+      }
+      .sections {
+        border: 1px solid var(--divider-color);
+        border-radius: var(--ha-card-border-radius, 12px);
+      }
+      .section + .section {
+        border-top: 1px solid var(--divider-color);
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-inline-end: 12px;
+      }
+      .section:first-child .section-head {
+        border-start-start-radius: 11px;
+        border-start-end-radius: 11px;
+      }
+      .section:last-child:not(.open) .section-head {
+        border-end-start-radius: 11px;
+        border-end-end-radius: 11px;
+      }
+      .section-head:hover {
+        background: color-mix(in srgb, var(--primary-color) 6%, transparent);
+      }
+      .section-button {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0 12px 16px;
+        border: none;
+        background: none;
+        color: var(--primary-text-color);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+      }
+      .section-button:disabled {
+        cursor: default;
+      }
+      .section-button:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+      }
+      .section-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        color: var(--primary-color);
+        background: var(--wmc-tint);
+      }
+      .off .section-icon {
+        color: var(--secondary-text-color);
+        background: var(--secondary-background-color);
+      }
+      .section-titles {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .section-name {
+        font-weight: 500;
+      }
+      .off .section-name {
+        color: var(--secondary-text-color);
+      }
+      .section-summary {
+        color: var(--secondary-text-color);
+        font-size: 0.875em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .chevron {
+        flex: none;
+        color: var(--secondary-text-color);
+        cursor: pointer;
+        transition: transform 150ms ease;
+      }
+      .open .chevron {
+        transform: rotate(180deg);
+      }
+      .off .chevron {
+        visibility: hidden;
+      }
+      .section-body {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 8px 16px 20px;
+      }
+      ha-expansion-panel {
+        display: block;
+        --expansion-panel-content-padding: 0;
+        --ha-card-border-radius: var(--ha-border-radius-md, 12px);
+        border-radius: var(--ha-border-radius-md, 12px);
+      }
+      ha-svg-icon[slot="leading-icon"] {
+        color: var(--secondary-text-color);
+      }
+      .content {
+        padding: 12px;
+      }
+      .content p {
+        margin: 0 0 16px;
+        color: var(--secondary-text-color);
+      }
+      .colors {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+      }
+      .custom-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .custom-row ha-form {
+        flex: 1;
+        min-width: 0;
+      }
+      .custom-row ha-icon-button {
+        --mdc-icon-button-size: 40px;
+        margin-top: 4px;
+        color: var(--secondary-text-color);
+      }
+    `,
+  ];
 }
 
 const CUSTOM_ROW: FormSchema[] = [

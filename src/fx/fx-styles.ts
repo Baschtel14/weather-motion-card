@@ -154,6 +154,17 @@ export const getFxStyles = (): string => `
           --awc-cloud-mid: rgba(196, 206, 220, 0.88);
           --awc-cloud-near: rgba(222, 229, 238, 0.94);
         }
+        /* Rain and snow fall from grey clouds, thunderstorms from darker ones */
+        .animated-weather-card:is(.light-rain, .rainy, .pouring, .snowy, .snowy-rainy, .sleety) {
+          --awc-cloud-far: rgba(142, 155, 174, 0.72);
+          --awc-cloud-mid: rgba(166, 178, 196, 0.8);
+          --awc-cloud-near: rgba(192, 202, 217, 0.86);
+        }
+        .animated-weather-card:is(.stormy, .snowy-stormy, .sleety-stormy) {
+          --awc-cloud-far: rgba(92, 103, 124, 0.74);
+          --awc-cloud-mid: rgba(114, 126, 148, 0.82);
+          --awc-cloud-near: rgba(138, 150, 172, 0.88);
+        }
         .animated-weather-card[data-phase="night"] {
           --awc-cloud-far: rgba(96, 108, 132, 0.7);
           --awc-cloud-mid: rgba(122, 134, 158, 0.78);

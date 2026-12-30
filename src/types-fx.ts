@@ -90,6 +90,8 @@ export interface AnimationsConfig {
   /** `auto`: Stärke aus den Wetterdaten, `manual`: aus `settings` */
   amount?: "auto" | "manual";
   settings?: EngineSettings;
+  /** Wolken auch bei Regen, Schnee, Gewitter und bewölktem Wind */
+  weather_clouds?: boolean;
   cloud_shapes?: "varied" | "original";
   lightning_shake?: boolean;
   spill_particles?: boolean;

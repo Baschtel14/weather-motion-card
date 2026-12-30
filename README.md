@@ -28,7 +28,7 @@ HACS kann nur öffentliche Repositories laden.
 ### Von Hand
 
 1. `weather-motion-card.js` aus dem [neuesten Release](https://github.com/Baschtel14/weather-motion-card/releases/latest) nach `config/www/` kopieren.
-2. Unter **Einstellungen > Dashboards > Ressourcen** `/local/weather-motion-card.js?v=1.0.0` als JavaScript-Modul eintragen. Bei einem Update die Zahl hinter `v=` ändern, damit der Browser die neue Datei lädt.
+2. Unter **Einstellungen > Dashboards > Ressourcen** `/local/weather-motion-card.js?v=1.1.0` als JavaScript-Modul eintragen. Bei einem Update die Zahl hinter `v=` ändern, damit der Browser die neue Datei lädt.
 
 ## Schnellstart
 
@@ -55,6 +55,8 @@ CSS-Klassen und Variablen beginnen mit `wmc-` statt `wfc-`. Eigene card-mod-Rege
 
 ## Optionen
 
+![Grafischer Editor mit Kacheln, Schaltern und Reglern](docs/editor.png)
+
 ### Allgemein
 
 | Option | Standard | Beschreibung |
@@ -70,6 +72,8 @@ CSS-Klassen und Variablen beginnen mit `wmc-` statt `wfc-`. Eigene card-mod-Rege
 
 | Option | Standard | Beschreibung |
 | --- | --- | --- |
+| `show_icon` | `true` | Wettersymbol anzeigen; ohne Symbol steht der Text ganz links |
+| `row_spacing` | `10` | Zusätzlicher Abstand über und unter der ersten Zeile in Pixeln |
 | `temperature_entity` | | Sensor statt der Temperatur des Wetterdienstes |
 | `temperature_precision` | | Nachkommastellen |
 | `show_attributes` | | `true` für alle Werte oder eine Liste, siehe Beispiel |
@@ -145,6 +149,7 @@ temperature_gradient:
 | `effects` | alle | `sun`, `clouds`, `rain`, `snow`, `sleet`, `wind`, `lightning`, `fog`, `stars` |
 | `amount` | `auto` | Stärke nach Wetterdaten (`auto`) oder nach `settings` (`manual`) |
 | `rain_rate_entity`, `wind_speed_entity` | | Eigene Sensoren für die Stärke |
+| `weather_clouds` | `true` | Wolken auch bei Regen, Schnee, Gewitter und bewölktem Wind |
 | `cloud_shapes` | `varied` | `varied` oder `original` |
 | `lightning_shake` | `false` | Karte bei Blitzen wackeln lassen |
 | `spill_particles` | `false` | Regen und Schnee über den Kartenrand |
