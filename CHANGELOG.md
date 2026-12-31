@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+
+- Cloud cover sensor (`animations.cloud_coverage_entity`), otherwise the value from the weather service is used
+- When it is windy, clouds and the sun or moon are shown to match the cloud cover
+
 ## 1.1.1
 
 ### Changed

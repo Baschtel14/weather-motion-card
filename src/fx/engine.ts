@@ -95,7 +95,8 @@ export function readEngineInputs(hass: HomeAssistant | undefined, config: Animat
         if (amount !== undefined && amount > 0) inputs.rate = amountToMm(amount, precipitationUnit(attrs, hass?.config?.unit_system));
     }
 
-    const cloud = num(attrs.cloud_coverage) ?? num(hour?.cloud_coverage);
+    const cloudSensor = config.cloud_coverage_entity ? states[config.cloud_coverage_entity] : undefined;
+    const cloud = num(cloudSensor?.state) ?? num(attrs.cloud_coverage) ?? num(hour?.cloud_coverage);
     if (cloud !== undefined) inputs.cloud = Math.min(100, Math.max(0, cloud));
 
     const v = num(attrs.visibility);
@@ -168,6 +169,7 @@ const CLOUDS: ReadonlyArray<readonly [number, number]> = [[0, 2], [25, 3], [50, 
 const CLOUD_BAND: Readonly<Record<string, readonly [number, number]>> = {
     'partly-cloudy': [3, 5], cloudy: [4, 8],
     'light-rain': [4, 7], rainy: [5, 8], pouring: [6, 8], stormy: [6, 8],
+    windy: [2, 8],
     snowy: [4, 7], 'snowy-rainy': [5, 8], 'snowy-stormy': [6, 8], sleety: [5, 8], 'sleety-stormy': [6, 8],
 };
 /** Conditions with something falling from the sky: they bring their own clouds (option `weather_clouds`) */
@@ -177,6 +179,24 @@ const FALLING = new Set(['light-rain', 'rainy', 'pouring', 'stormy', 'snowy', 's
 export const hasWeatherClouds = (cls: string, state: string): boolean => FALLING.has(cls) || state.toLowerCase() === 'windy-variant';
 /** Whether a sky shows the moon and stars: a clear night, and a partly cloudy one, where they take the sun's place */
 export const hasNightSky = (cls: string, night: boolean): boolean => cls === 'clear-night' || (cls === 'partly-cloudy' && night);
+
+/** What a windy sky shows besides the wind */
+export interface WindySky { light: boolean; clouds: boolean }
+/** Cloud cover in % from which a windy sky has clouds, and up to which the sun or moon shows */
+const WINDY_CLOUDS_FROM = 20;
+const WINDY_LIGHT_TO = 75;
+/** How far past either the cover has to go before the sky changes, so a wavering sensor doesn't restart it */
+const COVER_HOLD = 3;
+
+/** "Windy" says nothing about the sky, so the cloud cover does; without one it stays wind alone */
+export function windySky(cover: number | undefined, previous?: WindySky): WindySky {
+    if (cover === undefined) return { light: false, clouds: false };
+    const hold = (on: boolean | undefined) => (on === undefined ? 0 : on ? COVER_HOLD : -COVER_HOLD);
+    return {
+        light: cover <= WINDY_LIGHT_TO + hold(previous?.light),
+        clouds: cover >= WINDY_CLOUDS_FROM - hold(previous?.clouds),
+    };
+}
 /** Cloud cover taken for a partly cloudy sky that doesn't say, %; it thins the stars */
 const PARTLY_COVER = 40;
 /** Fog's thickness by visibility, km; never thicker than it always was (1), so no text loses contrast */

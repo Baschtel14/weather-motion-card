@@ -39,6 +39,7 @@ export function toEngineConfig(config: WeatherMotionCardConfig, factor: number):
         disable_lightning_shake: an.lightning_shake === false,
         spill_particles: an.spill_particles === true,
         rain_rate_entity: an.rain_rate_entity,
+        cloud_coverage_entity: an.cloud_coverage_entity,
         wind_speed_sensor_entity: an.wind_speed_entity,
         seasonal: an.seasonal,
         seasonal_lights: an.seasonal_lights,

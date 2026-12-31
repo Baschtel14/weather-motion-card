@@ -35,7 +35,7 @@ const de: Record<string, string> = {
   "current.show_icon": "Wettersymbol anzeigen",
   "current.show_icon.help": "Ohne Symbol steht der Text ganz links.",
   "current.row_spacing": "Abstand über und unter der ersten Zeile",
-  "animations.weather_clouds": "Wolken auch bei Regen, Schnee und Gewitter",
+  "animations.weather_clouds": "Wolken auch bei Regen, Schnee, Gewitter und Wind",
   "current.temperature_entity": "Temperatursensor",
   "current.temperature_entity.help":
     "Zeigt die Temperatur dieses Sensors statt der des Wetterdienstes.",
@@ -166,6 +166,9 @@ const de: Record<string, string> = {
   "animations.rain_rate_entity.help":
     "Optional. Der Regen fällt dann so stark, wie der Sensor misst.",
   "animations.wind_speed_entity": "Sensor für Windgeschwindigkeit",
+  "animations.cloud_coverage_entity": "Sensor für Bewölkung",
+  "animations.cloud_coverage_entity.help":
+    "Optional, in Prozent. Bestimmt bei Wind, ob Wolken und Sonne oder Mond zu sehen sind.",
   "animations.settings.wind_speed": "Windstärke",
   "animations.settings.rain_count": "Regenmenge",
   "animations.settings.snow_count": "Schneemenge",
@@ -271,7 +274,7 @@ const en: Record<string, string> = {
   "current.show_icon.help":
     "Without the icon the text starts at the left edge.",
   "current.row_spacing": "Space above and below the first row",
-  "animations.weather_clouds": "Clouds with rain, snow and thunderstorms too",
+  "animations.weather_clouds": "Clouds with rain, snow, thunderstorms and wind too",
   "current.temperature_entity": "Temperature sensor",
   "current.temperature_entity.help":
     "Shows this sensor's temperature instead of the weather service's.",
@@ -401,6 +404,9 @@ const en: Record<string, string> = {
   "animations.rain_rate_entity.help":
     "Optional. Rain then falls as heavily as the sensor measures.",
   "animations.wind_speed_entity": "Wind speed sensor",
+  "animations.cloud_coverage_entity": "Cloud cover sensor",
+  "animations.cloud_coverage_entity.help":
+    "Optional, in percent. When it is windy, decides whether clouds and the sun or moon are visible.",
   "animations.settings.wind_speed": "Wind strength",
   "animations.settings.rain_count": "Amount of rain",
   "animations.settings.snow_count": "Amount of snow",

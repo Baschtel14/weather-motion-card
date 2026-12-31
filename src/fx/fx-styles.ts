@@ -388,11 +388,12 @@ export const getFxStyles = (): string => `
         .animated-weather-card[data-phase="night"] .sun-track { transform: translateY(26%); }
 
         .animated-weather-card.sunny .sun { opacity: 1; }
-        .animated-weather-card.partly-cloudy .sun { opacity: 0.85; }
+        .animated-weather-card.partly-cloudy .sun,
+        .animated-weather-card.windy[data-sun] .sun { opacity: 0.85; }
         .animated-weather-card.rainy .sun,
         .animated-weather-card.snowy .sun,
         .animated-weather-card.stormy .sun,
-        .animated-weather-card.windy .sun,
+        .animated-weather-card.windy:not([data-sun]) .sun,
         .animated-weather-card.cloudy .sun,
         .animated-weather-card.foggy .sun,
         .animated-weather-card.snowy-rainy .sun,

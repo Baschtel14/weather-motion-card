@@ -816,6 +816,10 @@ export class WeatherMotionCardEditor
                   name: "animations.wind_speed_entity",
                   selector: sensor("wind_speed"),
                 }),
+                ...when(has("clouds", "sun", "stars"), {
+                  name: "animations.cloud_coverage_entity",
+                  selector: sensor(),
+                }),
                 ...(manual ? this._amountSchema(has) : []),
                 ...when(
                   has("clouds"),

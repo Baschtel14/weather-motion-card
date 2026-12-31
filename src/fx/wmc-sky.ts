@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { WeatherAnimationController } from './animation-controller';
 import { cardDate, cardNow } from './clock';
 import { generateCustomColorStyles } from './color-utils';
-import { autoPicture, hasNightSky, hasWeatherClouds, hourAt, readEngineInputs } from './engine';
+import { autoPicture, hasNightSky, hasWeatherClouds, hourAt, readEngineInputs, windySky, type WindySky } from './engine';
 import { scaleAmounts, toEngineConfig } from './engine-config';
 import { FlightTracker, readFlights } from './flight-tracker';
 import type { ForecastEntry } from './forecast-data';
@@ -20,7 +20,7 @@ import { dateParts, leafSeason, seasonalOf, seasonsOn, type SeasonEffect, type S
 import { registerSkyProperties, skyPhaseFromSun, type SkyPhase } from './sky';
 import { clearStarsFromWords, drawNight, starCount, wordBoxes } from './stars-animation';
 import { TimeOfDayManager } from './time-manager';
-import type { AnimatedWeatherCardConfig, HomeAssistant, RainKind } from './types';
+import type { AnimatedWeatherCardConfig, AnimationStateKey, HomeAssistant, RainKind } from './types';
 import { convertWindSpeedToKmh, getWeatherClass, killCardGSAPAnimations, pauseCardGSAPAnimations, resumeCardGSAPAnimations } from './utils';
 import type { WeatherMotionCardConfig } from '../types';
 
@@ -60,8 +60,9 @@ export class WmcSky extends HTMLElement {
     private quality: Quality = resolveQuality(undefined);
     private downgrade = 0;
     private weatherClass?: string;
-    private withClouds = false;
-    private nightSky = false;
+    /** Was der Himmel zusätzlich zur Wetterlage zeigt: Wolken, Sonne, Mond und Sterne */
+    private extras: AnimationStateKey[] = [];
+    private windy?: WindySky;
     private rainKind?: RainKind;
     private fadeTimer?: number;
     private minuteTimer?: number;
@@ -275,21 +276,25 @@ export class WmcSky extends HTMLElement {
         const cls = getWeatherClass(String(entity.state), this.cfg!.sunrise_hour, this.cfg!.sunset_hour, this.hass?.config?.time_zone,
             { clock: this.clockManager!.isEnabled(), night: phase === 'night' });
 
+        const hour = hourAt(hourly as readonly ForecastEntry[] | undefined, cardNow());
+        const inputs = readEngineInputs(this.hass, this.cfg!, hour);
         if (this.controller) {
             this.controller.setWindSpeed(this.windKmh());
             if (this.cfg!.engine_mode === 'auto') {
-                const hour = hourAt(hourly as readonly ForecastEntry[] | undefined, cardNow());
-                const amounts = autoPicture(cls, readEngineInputs(this.hass, this.cfg!, hour), this.rainKind);
+                const amounts = autoPicture(cls, inputs, this.rainKind);
                 this.rainKind = amounts.rain.kind;
                 this.controller.setAmounts(scaleAmounts(amounts, this.quality.factor));
             }
         }
 
-        const withClouds = this.cfg!.weather_clouds !== false && (this.cfg!.effects?.includes('clouds') ?? true) && hasWeatherClouds(cls, String(entity.state));
-        const nightSky = hasNightSky(cls, phase === 'night');
-        if (cls !== this.weatherClass || withClouds !== this.withClouds || nightSky !== this.nightSky) {
-            this.withClouds = withClouds;
-            this.nightSky = nightSky;
+        const night = phase === 'night';
+        this.windy = cls === 'windy' ? windySky(inputs.cloud, inputs.cloud === undefined ? undefined : this.windy) : undefined;
+        const extras: AnimationStateKey[] = [];
+        if (this.cfg!.weather_clouds !== false && (this.windy?.clouds || hasWeatherClouds(cls, String(entity.state)))) extras.push('clouds');
+        if (hasNightSky(cls, night) || (this.windy?.light && night)) extras.push('stars');
+        if (this.windy?.light && !night) extras.push('sun');
+        if (cls !== this.weatherClass || extras.join() !== this.extras.join()) {
+            this.extras = extras;
             this.changeWeather(cls);
         }
         this.syncSeasons();
@@ -365,8 +370,9 @@ export class WmcSky extends HTMLElement {
             if (c !== cls && !['animated-weather-card', 'theme-colors', 'static', 'no-transitions'].includes(c)) this.card.classList.remove(c);
         }
         this.card.classList.add(cls);
+        this.card.toggleAttribute('data-sun', this.extras.includes('sun') && (this.cfg?.effects?.includes('sun') ?? true));
         if (this.still) {
-            if (this.nightSky && (this.cfg?.effects?.includes('stars') ?? true)) {
+            if (this.extras.includes('stars') && (this.cfg?.effects?.includes('stars') ?? true)) {
                 const layer = this.card.querySelector('.animation-layer')!;
                 const host = this.closest('ha-card');
                 drawNight(layer, Math.round(starCount(0, this.clientWidth || 400) * this.quality.factor),
@@ -375,7 +381,7 @@ export class WmcSky extends HTMLElement {
             return;
         }
         if (this.paused) { this.restartOnResume = true; return; }
-        void this.controller?.applyWeatherCondition(cls, this.withClouds, this.nightSky);
+        void this.controller?.applyWeatherCondition(cls, this.extras);
     }
 
     private clearWeather(): void {

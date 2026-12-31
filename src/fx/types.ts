@@ -244,6 +244,8 @@ export interface AnimatedWeatherCardConfig {
     rain_entity?: string;
     /** The rain rate: the rain reading while it rains */
     rain_rate_entity?: string;
+    /** Cloud cover in %, instead of the weather entity's */
+    cloud_coverage_entity?: string;
     /** A station's other rain totals, for the view that opens on tap: this rain event, this week, month and year */
     rain_event_entity?: string;
     rain_week_entity?: string;

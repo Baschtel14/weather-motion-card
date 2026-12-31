@@ -36,7 +36,7 @@ The card brings three projects together:
 ### Manual
 
 1. Copy `weather-motion-card.js` from the [latest release](https://github.com/Baschtel14/weather-motion-card/releases/latest) to `config/www/`.
-2. Under **Settings > Dashboards > Resources**, add `/local/weather-motion-card.js?v=1.1.1` as a JavaScript module. When you update, change the number after `v=` so that the browser loads the new file.
+2. Under **Settings > Dashboards > Resources**, add `/local/weather-motion-card.js?v=1.2.0` as a JavaScript module. When you update, change the number after `v=` so that the browser loads the new file.
 
 ## Quick start
 
@@ -157,7 +157,8 @@ temperature_gradient:
 | `effects` | all | `sun`, `clouds`, `rain`, `snow`, `sleet`, `wind`, `lightning`, `fog`, `stars` |
 | `amount` | `auto` | Intensity from weather data (`auto`) or from `settings` (`manual`) |
 | `rain_rate_entity`, `wind_speed_entity` | | Your own sensors for the intensity |
-| `weather_clouds` | `true` | Clouds also with rain, snow, thunderstorms and cloudy wind |
+| `cloud_coverage_entity` | | Cloud cover sensor in percent; without it the value from the weather service is used, if available |
+| `weather_clouds` | `true` | Clouds also with rain, snow, thunderstorms and wind |
 | `cloud_shapes` | `varied` | `varied` or `original` |
 | `lightning_shake` | `false` | Shake the card when lightning strikes |
 | `spill_particles` | `false` | Let rain and snow fall past the edge of the card |
@@ -171,6 +172,15 @@ temperature_gradient:
 | `flight_label` | `flight` | `flight`, `route`, `both` |
 | `plane_speed` | `1` | Speed of the planes |
 | `planes_on_load` | `false` | Also show planes when the card opens |
+
+When it is windy, the cloud cover decides what else is visible:
+
+| Cloud cover | Sky |
+| --- | --- |
+| below 20% | sun or moon |
+| 20 to 75% | sun or moon and clouds |
+| above 75% | clouds only |
+| unknown | wind only |
 
 Values under `settings` with `amount: manual`:
 

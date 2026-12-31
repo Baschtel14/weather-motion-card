@@ -96,6 +96,7 @@ export interface AnimationsConfig {
   lightning_shake?: boolean;
   spill_particles?: boolean;
   rain_rate_entity?: string;
+  cloud_coverage_entity?: string;
   wind_speed_entity?: string;
   seasonal?: (typeof SEASONAL_MODES)[number] | boolean;
   seasonal_lights?: boolean;
