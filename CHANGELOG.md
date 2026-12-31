@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+
+### Changed
+
+- The moon and a few stars now also appear on partly cloudy nights, in the place where the sun is during the day
+
+### Fixed
+
+- The moon is also visible when the system is set to reduce motion
+
 ## 1.1.0
 
 ### Added

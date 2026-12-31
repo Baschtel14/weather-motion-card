@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { WeatherAnimationController } from './animation-controller';
 import { cardDate, cardNow } from './clock';
 import { generateCustomColorStyles } from './color-utils';
-import { autoPicture, hasWeatherClouds, hourAt, readEngineInputs } from './engine';
+import { autoPicture, hasNightSky, hasWeatherClouds, hourAt, readEngineInputs } from './engine';
 import { scaleAmounts, toEngineConfig } from './engine-config';
 import { FlightTracker, readFlights } from './flight-tracker';
 import type { ForecastEntry } from './forecast-data';
@@ -61,6 +61,7 @@ export class WmcSky extends HTMLElement {
     private downgrade = 0;
     private weatherClass?: string;
     private withClouds = false;
+    private nightSky = false;
     private rainKind?: RainKind;
     private fadeTimer?: number;
     private minuteTimer?: number;
@@ -285,8 +286,10 @@ export class WmcSky extends HTMLElement {
         }
 
         const withClouds = this.cfg!.weather_clouds !== false && (this.cfg!.effects?.includes('clouds') ?? true) && hasWeatherClouds(cls, String(entity.state));
-        if (cls !== this.weatherClass || withClouds !== this.withClouds) {
+        const nightSky = hasNightSky(cls, phase === 'night');
+        if (cls !== this.weatherClass || withClouds !== this.withClouds || nightSky !== this.nightSky) {
             this.withClouds = withClouds;
+            this.nightSky = nightSky;
             this.changeWeather(cls);
         }
         this.syncSeasons();
@@ -363,7 +366,7 @@ export class WmcSky extends HTMLElement {
         }
         this.card.classList.add(cls);
         if (this.still) {
-            if (cls === 'clear-night' && (this.cfg?.effects?.includes('stars') ?? true)) {
+            if (this.nightSky && (this.cfg?.effects?.includes('stars') ?? true)) {
                 const layer = this.card.querySelector('.animation-layer')!;
                 const host = this.closest('ha-card');
                 drawNight(layer, Math.round(starCount(0, this.clientWidth || 400) * this.quality.factor),
@@ -372,7 +375,7 @@ export class WmcSky extends HTMLElement {
             return;
         }
         if (this.paused) { this.restartOnResume = true; return; }
-        void this.controller?.applyWeatherCondition(cls, this.withClouds);
+        void this.controller?.applyWeatherCondition(cls, this.withClouds, this.nightSky);
     }
 
     private clearWeather(): void {

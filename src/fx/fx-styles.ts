@@ -336,7 +336,8 @@ export const getFxStyles = (): string => `
         .animated-weather-card.individual-clouds-active .cloud-gsap { opacity: 1; }
         .animated-weather-card.individual-fog-active .fog-layer { opacity: 1; }
         .animated-weather-card.individual-stars-active .star-gsap,
-        .animated-weather-card.individual-stars-active .moon-gsap { opacity: 1; }
+        .animated-weather-card.individual-stars-active .moon-gsap,
+        .animated-weather-card.static .moon-gsap { opacity: 1; }
         .animated-weather-card.individual-sun-active .sun { opacity: 1; }
 
         /* ── Sun: a light source, not a disc ─────────────────────────────── */

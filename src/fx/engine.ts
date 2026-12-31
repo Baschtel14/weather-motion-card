@@ -175,6 +175,10 @@ const FALLING = new Set(['light-rain', 'rainy', 'pouring', 'stormy', 'snowy', 's
 
 /** Whether clouds belong to a state besides those its own animation draws; `windy-variant` is wind with clouds */
 export const hasWeatherClouds = (cls: string, state: string): boolean => FALLING.has(cls) || state.toLowerCase() === 'windy-variant';
+/** Whether a sky shows the moon and stars: a clear night, and a partly cloudy one, where they take the sun's place */
+export const hasNightSky = (cls: string, night: boolean): boolean => cls === 'clear-night' || (cls === 'partly-cloudy' && night);
+/** Cloud cover taken for a partly cloudy sky that doesn't say, %; it thins the stars */
+const PARTLY_COVER = 40;
 /** Fog's thickness by visibility, km; never thicker than it always was (1), so no text loses contrast */
 const FOG: ReadonlyArray<readonly [number, number]> = [[0.2, 1], [1, 0.8], [3, 0.6], [8, 0.45]];
 /** Leaves on a windy day by wind, km/h */
@@ -233,6 +237,7 @@ export function autoPicture(cls: string, inputs: EngineInputs, previous?: RainKi
         const g = inputs.wind !== undefined ? (inputs.gust - inputs.wind) / 25 : (inputs.gust - 30) / 40;
         amounts.gusts = Math.round(clamp(g, 0, 1) * 100) / 100;
     }
-    if (inputs.cloud !== undefined) amounts.stars = Math.round(along(STARS, inputs.cloud) * 100) / 100;
+    const cover = inputs.cloud ?? (cls === 'partly-cloudy' ? PARTLY_COVER : undefined);
+    if (cover !== undefined) amounts.stars = Math.round(along(STARS, cover) * 100) / 100;
     return amounts;
 }

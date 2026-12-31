@@ -36,7 +36,7 @@ The card brings three projects together:
 ### Manual
 
 1. Copy `weather-motion-card.js` from the [latest release](https://github.com/Baschtel14/weather-motion-card/releases/latest) to `config/www/`.
-2. Under **Settings > Dashboards > Resources**, add `/local/weather-motion-card.js?v=1.1.0` as a JavaScript module. When you update, change the number after `v=` so that the browser loads the new file.
+2. Under **Settings > Dashboards > Resources**, add `/local/weather-motion-card.js?v=1.1.1` as a JavaScript module. When you update, change the number after `v=` so that the browser loads the new file.
 
 ## Quick start
 
