@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+### Changed
+
+- New Year's fireworks last longer with `seasonal: auto`: single rockets from 6 p.m., the big show from midnight to 1 a.m., then single rockets until 2 a.m.
+
 ## 1.2.0
 
 ### Added

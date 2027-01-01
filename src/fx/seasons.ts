@@ -41,8 +41,11 @@ export function dateParts(ms: number, timeZone?: string): DateParts {
 /** Minutes into the day */
 const minutes = (d: DateParts) => d.hour * 60 + d.minute;
 
-/** The new year's fireworks: a few volleys on each hour of New Year's Eve's evening, then this many minutes of them from midnight */
-export const NEW_YEAR_AFTER_MIN = 15;
+/** The new year's fireworks start at this hour of New Year's Eve: volleys on each hour, and single shells between them */
+export const NEW_YEAR_FROM_HOUR = 18;
+/** From midnight the show runs this many minutes, and single shells go up until this many */
+export const NEW_YEAR_AFTER_MIN = 60;
+export const NEW_YEAR_END_MIN = 120;
 /** A national day's evening runs on to this hour of the next morning, for where summer's dark comes late */
 export const NATIONAL_LATE_HOUR = 2;
 
@@ -140,8 +143,8 @@ export function leafSeason(d: DateParts, south = false): 'autumn' | 'spring' | u
 const RUNS: Record<Season, (d: DateParts, place: SeasonPlace) => boolean> = {
     // 1 December to 6 January, Epiphany
     christmas: d => d.month === 12 || (d.month === 1 && d.day <= 6),
-    // New Year's Eve's evening, and the first minutes of the year
-    new_year: d => (d.month === 12 && d.day === 31 && evening(d)) || (d.month === 1 && d.day === 1 && minutes(d) < NEW_YEAR_AFTER_MIN),
+    // New Year's Eve's evening, and the first hours of the year
+    new_year: d => (d.month === 12 && d.day === 31 && d.hour >= NEW_YEAR_FROM_HOUR) || (d.month === 1 && d.day === 1 && minutes(d) < NEW_YEAR_END_MIN),
     // The week to 31 October, and its night through to six the next morning
     halloween: d => (d.month === 10 && d.day >= 25) || halloweenNight(d),
     // The year's two great meteor showers, each on its two best nights

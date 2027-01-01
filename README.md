@@ -36,7 +36,7 @@ The card brings three projects together:
 ### Manual
 
 1. Copy `weather-motion-card.js` from the [latest release](https://github.com/Baschtel14/weather-motion-card/releases/latest) to `config/www/`.
-2. Under **Settings > Dashboards > Resources**, add `/local/weather-motion-card.js?v=1.2.0` as a JavaScript module. When you update, change the number after `v=` so that the browser loads the new file.
+2. Under **Settings > Dashboards > Resources**, add `/local/weather-motion-card.js?v=1.3.0` as a JavaScript module. When you update, change the number after `v=` so that the browser loads the new file.
 
 ## Quick start
 
@@ -172,6 +172,14 @@ temperature_gradient:
 | `flight_label` | `flight` | `flight`, `route`, `both` |
 | `plane_speed` | `1` | Speed of the planes |
 | `planes_on_load` | `false` | Also show planes when the card opens |
+
+With `seasonal: auto`, New Year's fireworks follow the clock. They need a night sky without fog, steady rain or thunderstorms:
+
+| Time | Fireworks |
+| --- | --- |
+| December 31, from 6 p.m. | single rockets every few minutes, several volleys on the hour |
+| January 1, midnight to 1 a.m. | continuous show |
+| January 1, 1 to 2 a.m. | single rockets every few minutes |
 
 When it is windy, the cloud cover decides what else is visible:
 

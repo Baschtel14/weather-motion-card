@@ -112,7 +112,7 @@ const VEILED_SKIES = ['cloudy', 'snowy', 'light-rain'];
 
 /** The fireworks' sky starts this far past the hero's lines, in px on a phone's card, so a burst doesn't crowd the temperature */
 const FIREWORKS_CLEAR_PX = 40;
-/** On the hour, three volleys of this many shells, the last shell the largest, this many seconds apart, then the dark until the next hour */
+/** On the hour, three volleys of this many shells, the last shell the largest, this many seconds apart */
 const HOUR_VOLLEYS = [2, 2, 3];
 const HOUR_BEATS = [3, 2.4];
 const GRAND_SIZE = 1.15;
@@ -127,6 +127,9 @@ const RETRIES = 3;
 const HOUR_RETRIES = 9;
 /** A card that comes into view this many minutes into the hour still has the hour's volleys */
 const HOUR_WINDOW_MIN = 10;
+/** New Year's single shells, between the hours' volleys and after midnight's show: seconds from one to the next, and to a card's first */
+const STRAY_GAP: [number, number] = [60, 180];
+const STRAY_FIRST: [number, number] = [3, 12];
 /** A national day's volleys keep to the hours this soon after sunset; where the card doesn't know the sun's, to the clock's from this hour */
 const NATIONAL_DARK_HOURS = 4.5;
 const NATIONAL_FROM_HOUR = 20;
@@ -727,6 +730,8 @@ class Overlay implements SeasonsOverlay {
     private phrase = 0;
     /** The hour whose volleys have been fired, as day × 24 + hour */
     private firedHour = -1;
+    /** When New Year's next single shell is due (cardNow), kept across a pause */
+    private strayDue?: number;
     /** The volley timer is only waiting for the next minute, with nothing due */
     private watching = false;
     /** Volleys fired, for a preview's every fourth */
@@ -889,6 +894,7 @@ class Overlay implements SeasonsOverlay {
         this.flies = '';
         this.lastMeteor = undefined;
         this.sleighDue = undefined;
+        this.strayDue = undefined;
     }
 
     private stopTimers(): void {
@@ -1761,7 +1767,7 @@ class Overlay implements SeasonsOverlay {
 
     /**
      * What goes up next and in how many seconds, or nothing while none is due: three volleys as each hour of the
-     * evening starts, the new year's show from midnight, a preview by name
+     * evening starts, the new year's show from midnight, its single shells before and after, a preview by name
      */
     private next(): { wait: number; fire: () => void } | undefined {
         const date = this.host.date();
@@ -1774,7 +1780,7 @@ class Overlay implements SeasonsOverlay {
         }
         if (this.seasons.includes('new_year') && pastMidnight(date)) {
             const minute = date.hour * 60 + date.minute;
-            if (minute >= NEW_YEAR_AFTER_MIN) return undefined;
+            if (minute >= NEW_YEAR_AFTER_MIN) return this.stray();
             const second = (cardNow() % 60_000) / 1000;
             const struck = this.firedHour !== 0;
             this.firedHour = this.phrase = 0;
@@ -1800,10 +1806,29 @@ class Overlay implements SeasonsOverlay {
             return { wait: HOUR_BEATS[i - 1] + between([-0.2, 0.2]), fire: fire(i) };
         }
         const hour = date.day * 24 + date.hour;
-        if (date.minute >= HOUR_WINDOW_MIN || hour === this.firedHour || !this.openNight() || !this.hourDue(date.hour)) return undefined;
+        if (date.minute >= HOUR_WINDOW_MIN || hour === this.firedHour || !this.openNight() || !this.hourDue(date.hour)) {
+            return this.seasons.includes('new_year') ? this.stray() : undefined;
+        }
         this.firedHour = hour;
         this.phrase = HOUR_VOLLEYS.length;
         return { wait: between([0.2, 0.8]), fire: fire(0) };
+    }
+
+    /** New Year's next single shell or pair, where it's due within this minute: the next minute starts with a fresh look, so the hour's volleys and midnight come on time */
+    private stray(): { wait: number; fire: () => void } | undefined {
+        const now = cardNow();
+        // None yet, or the clock was moved
+        if (this.strayDue === undefined || this.strayDue - now > STRAY_GAP[1] * 1000) this.strayDue = now + between(STRAY_FIRST) * 1000;
+        // One that came due while the card was away waits a moment after it's seen again
+        const wait = Math.max(RESUME_WAIT_MS, this.strayDue - now);
+        if (wait >= 60_000 - (now % 60_000)) return undefined;
+        return {
+            wait: wait / 1000,
+            fire: () => {
+                this.strayDue = cardNow() + between(STRAY_GAP) * 1000;
+                this.volley({ count: Math.random() < 0.6 ? 1 : 2 });
+            },
+        };
     }
 
     /** New Year's Eve has its volleys on every hour of the dark; a national day on the hours of the first of the night */
@@ -1834,7 +1859,8 @@ class Overlay implements SeasonsOverlay {
      */
     private volley({ count = 2 + Math.floor(Math.random() * 2) + (this.busy ? 1 : 0), grand = false, confetti = false, tries = RETRIES, size = 1 } = {}): void {
         if (this.host.paused() || !this.openNight() || !this.frameSky()) return;
-        const far = Math.floor(Math.random() * (grand ? count - 1 : count));
+        // One alone is never the far one
+        const far = count > 1 ? Math.floor(Math.random() * (grand ? count - 1 : count)) : -1;
         let wait = 0;
         for (let i = 0; i < count; i++) {
             const plan: ShellPlan = i === far ? { size: 0.6, light: 0.6 } : grand && i === count - 1 ? { size: GRAND_SIZE, grand: true } : { size };

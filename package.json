@@ -1,6 +1,6 @@
 {
   "name": "weather-motion-card",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Animated weather card for Home Assistant with forecast, temperature gradient and animated weather icons",
   "author": "Baschtel14",
   "license": "MIT",
